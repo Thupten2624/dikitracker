@@ -1,0 +1,558 @@
+<?php
+// index.php — Diki Word Tracker (versión con Pizarra de Palabra integrada con TinyMCE)
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diki Word Tracker</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* === Estilo Apple minimal === */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#f5f5f7;
+  color:#1d1d1f;
+  transition:background 0.3s,color 0.3s;
+}
+.dark-mode{
+  background:#1d1d1f;
+  color:#f5f5f7;
+}
+a{color:inherit;text-decoration:none;}
+.dark-mode a{color:#fff;}
+header{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  box-shadow:0 1px 6px rgba(0,0,0,0.08);
+  position:sticky;
+  top:0;
+  z-index:100;
+  border-bottom:1px solid #eaeaea;
+  padding:10px 0;
+  transition:background 0.3s;
+}
+.dark-mode header{background:#2c2c2e;border-bottom:1px solid #3a3a3c;}
+header h1{font-size:1.6rem;font-weight:700;margin-bottom:4px;}
+header h2{font-size:1rem;color:#555;margin-bottom:10px;}
+.dark-mode header h2{color:#ddd;}
+nav{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+}
+nav button, nav select{
+  padding:7px 12px;
+  border:none;
+  border-radius:10px;
+  background:#007aff;
+  color:white;
+  font-weight:500;
+  cursor:pointer;
+  font-size:1rem;
+  transition:background 0.3s;
+}
+nav button:hover{background:#005bb5;}
+.dark-mode nav button, .dark-mode nav select{background:#0a84ff;color:#fff;}
+nav select{
+  appearance:none;
+  background:#007aff url("data:image/svg+xml;utf8,<svg fill='white' height='12' width='12' xmlns='http://www.w3.org/2000/svg'><polygon points='0,0 12,0 6,8'/></svg>") no-repeat right 10px center;
+  background-size:10px;
+  padding-right:25px;
+}
+
+/* ===== Contenido ===== */
+.container{padding:20px;max-width:900px;margin:0 auto;}
+form{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+form input{
+  padding:10px 14px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  font-size:1rem;
+  width:100%;
+}
+form button{
+  align-self:flex-start;
+  background:#007aff;
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:1rem;
+}
+.dark-mode form input{background:#2c2c2e;color:#fff;border:1px solid #555;}
+.dark-mode form button{background:#0a84ff;}
+
+/* ===== Tabla ===== */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+  background:white;
+  border-radius:12px;
+  overflow:hidden;
+}
+.dark-mode table{background:#2c2c2e;}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #eee;font-size:1rem;}
+th{background:#f0f0f0;font-weight:600;}
+.dark-mode th{background:#3a3a3c;color:#fff;}
+tr:hover{background:#fafafa;}
+.dark-mode tr:hover{background:#343436;}
+.revisada{background:rgba(46,204,113,0.25)!important;}
+.pendiente{background:transparent!important;}
+button.mark{
+  padding:6px 10px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  background:#007aff;
+  color:white;
+  font-size:1rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+button.mark:hover{background:#005bb5;}
+
+/* ======= CONTROLES HISTORIAL ======= */
+#historySection label{
+  display:flex;
+  align-items:center;
+  margin-right:15px;
+  font-size:1rem;
+  font-weight:500;
+}
+#historySection select,
+#historySection input[type="text"]{
+  padding:12px 16px;
+  font-size:17px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  margin-left:8px;
+  color:#333;
+  font-family:inherit;
+}
+.dark-mode #historySection select,
+.dark-mode #historySection input[type="text"]{
+  background:#2c2c2e;
+  border:1px solid #555;
+  color:#fff;
+}
+#historyControls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+/* ===== MODAL ALERTA CENTRADO ===== */
+#alertModal{
+  display:none;
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.6);
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+#alertModal.active{display:flex;}
+#alertBox{
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  max-width:300px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.3);
+}
+.dark-mode #alertBox{background:#2c2c2e;color:#fff;}
+#alertBox p{font-size:1rem;margin-bottom:15px;}
+#alertBox button{
+  padding:8px 16px;
+  border:none;
+  border-radius:8px;
+  background:#007aff;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* ===== MODAL EDITOR (Word Board) ===== */
+#boardModal{
+  display:none;
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.6);
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+#boardModal.active{display:flex;}
+#boardModal .board-box{
+  background:#fff;
+  border-radius:12px;
+  max-width:800px;
+  width:90%;
+  padding:20px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.dark-mode #boardModal .board-box{background:#2c2c2e;color:#fff;}
+#editor{
+  min-height:300px;
+  border:1px solid #ccc;
+  padding:10px;
+  border-radius:10px;
+  overflow:auto;
+  font-size:1rem;
+}
+.dark-mode #editor{background:#3a3a3c;border:1px solid #555;}
+#boardModal button{
+  margin-top:15px;
+  padding:8px 16px;
+  border:none;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+}
+#saveNoteBtn{background:#007aff;color:#fff;}
+#closeBoardBtn{background:#999;color:#fff;}
+
+/* ===== Responsive ===== */
+@media(max-width:600px){
+  #historyControls{flex-direction:column;align-items:stretch;gap:10px;}
+  #historySection label{width:100%;justify-content:space-between;}
+  #historySection select,
+  #historySection input[type="text"]{
+    flex:1;
+    font-size:17px;
+    padding:16px 18px;
+  }
+  #searchInput:focus{
+    transform:scale(1.02);
+    transition:0.2s ease;
+  }
+  button.mark{font-size:0.9rem;padding:7px;}
+}
+
+/* === FIX FINAL CORRECTO === */
+
+/* Ajuste de proporciones y alineaciones */
+#historyTable th:first-child,
+#historyTable td:first-child {
+  width: 45%;
+  text-align: left;
+  word-break: break-word;
+}
+#historyTable th:nth-child(2),
+#historyTable td:nth-child(2) {
+  width: 20%;
+  text-align: center;
+}
+#historyTable th:nth-child(3),
+#historyTable td:nth-child(3) {
+  width: 35%;
+  text-align: right;
+}
+
+/* Botones de acción en línea */
+#historyTable td:nth-child(3) {
+  white-space: nowrap;
+}
+#historyTable td:nth-child(3) button.mark {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  border: none;
+  background: #007aff;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+#historyTable td:nth-child(3) button.mark:hover {
+  background: #005bb5;
+}
+
+/* En móviles los botones se encogen pero se mantienen en línea */
+@media (max-width: 600px) {
+  #historyTable td:nth-child(3) button.mark {
+    margin-left: 3px;
+    padding: 5px 7px;
+    font-size: 0.8rem;
+  }
+}
+
+</style>
+
+
+</head>
+
+<body>
+
+<header>
+  <h1 id="title">Diki Word Tracker</h1>
+  <h2 id="subtitle">Polish-English Vocabulary Journal</h2>
+  <nav>
+    <select id="langSelect">
+      <option value="en">English ▼</option>
+      <option value="pl">Polski ▼</option>
+    </select>
+    <button id="newWordBtn" title="Add new word"><i class="fa-solid fa-plus"></i></button>
+    <button id="historyBtn" title="History"><i class="fa-solid fa-clock-rotate-left"></i></button>
+    <button id="toggleModeBtn" title="Toggle dark/light"><i class="fa-solid fa-moon"></i></button>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="newWordSection">
+    <form id="wordForm">
+      <input type="text" id="wordInput" placeholder="Enter word" required>
+      <button type="submit" id="addBtn"><i class="fa-solid fa-save"></i> Add</button>
+    </form>
+  </div>
+
+  <div id="historySection" style="display:none;">
+    <div id="historyControls">
+      <label><span id="labelFilter">Filter:</span>
+        <select id="filterSelect">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="reviewed">Reviewed</option>
+        </select>
+      </label>
+      <label><span id="labelOrder">Order:</span>
+        <select id="orderSelect">
+          <option value="ASC">A-Z</option>
+          <option value="DESC">Z-A</option>
+        </select>
+      </label>
+      <label><span id="labelSearch">Search word:</span>
+        <input type="text" id="searchInput" placeholder="Search...">
+      </label>
+    </div>
+
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th id="thWord">Word</th>
+          <th id="thStatus">Status</th>
+          <th id="thActions">Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal alerta centrado -->
+<div id="alertModal">
+  <div id="alertBox">
+    <p id="alertMessage"></p>
+    <button id="alertOk">OK</button>
+  </div>
+</div>
+
+<!-- === MODAL EDITOR (TinyMCE) === -->
+<div id="boardModal">
+  <div class="board-box">
+    <h2 id="boardTitle">Word Board</h2>
+    <div id="editor"></div> <!-- TinyMCE se inicializa aquí -->
+    <div style="text-align:right;">
+      <button id="saveNoteBtn"><i class="fa-solid fa-save"></i> Save</button>
+      <button id="closeBoardBtn"><i class="fa-solid fa-xmark"></i> Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery y TinyMCE -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.tiny.cloud/1/s42mymrd39ixsgcmisb4vs70askwqsovtf8ibkf9ni0d1eiz/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+
+<script>
+let editorInstance;
+
+/* Inicializa TinyMCE al cargar la página */
+tinymce.init({
+  selector:'#editor',
+  height:300,
+  menubar:true, // ahora se muestra el menú superior
+  plugins:'lists link image table code', // todos los plugins gratuitos disponibles
+  toolbar:'undo redo | bold italic underline strikethrough | bullist numlist | link | image | table | code', // toolbar ampliada
+  setup:function(editor){
+    editorInstance=editor;
+  }
+});
+
+/* ======== ALERTA ======== */
+function showAlert(message){
+  $('#alertMessage').text(message);
+  $('#alertModal').addClass('active');
+}
+$('#alertOk').click(()=>$('#alertModal').removeClass('active'));
+
+/* ======== NAV ======== */
+$('#newWordBtn').click(()=>{ $('#newWordSection').show(); $('#historySection').hide(); });
+$('#historyBtn').click(()=>{ $('#newWordSection').hide(); $('#historySection').show(); loadHistory(); });
+
+/* ======== MODO OSCURO ======== */
+$('#toggleModeBtn').click(()=>{
+  $('body').toggleClass('dark-mode');
+  const icon=$('body').hasClass('dark-mode')?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>';
+  $('#toggleModeBtn').html(icon);
+});
+
+/* ======== Añadir palabra ======== */
+$('#wordForm').submit(function(e){
+  e.preventDefault();
+  let word=$('#wordInput').val().trim();
+  if(!word) return;
+  $.post('add_word.php',{word:word},function(data){
+    let res;
+    try{res=JSON.parse(data);}catch(e){console.error(data);return;}
+    let lang=$('#langSelect').val();
+    if(res.success){
+      $('#wordInput').val('');
+      showAlert(lang==='pl'?'Dodano pomyślnie!':'Added successfully!');
+      if($('#historySection').is(':visible')) loadHistory();
+    } else {
+      showAlert(res.message);
+    }
+  });
+});
+
+/* ======== Cargar historial ======== */
+function loadHistory(){
+  $.getJSON('get_words.php',{
+    status:$('#filterSelect').val(),
+    search:$('#searchInput').val(),
+    order:$('#orderSelect').val()
+  },function(data){
+    let lang=$('#langSelect').val();
+    let tbody='';
+    const iconBoard = '<i class="fa-solid fa-chalkboard"></i>';
+    data.forEach(item=>{
+      const iconToggle = item.status==='reviewed'
+        ? '<i class="fa-solid fa-rotate-left"></i>'
+        : '<i class="fa-solid fa-check"></i>';
+      const iconDelete = '<i class="fa-solid fa-trash"></i>';
+      tbody+=`
+        <tr class="${item.status==='reviewed'?'revisada':'pendiente'}">
+          <td><a href="${item.url}" target="_blank">${item.word}</a></td>
+          <td>${item.status==='reviewed'
+            ?(lang==='pl'?'Sprawdzone':'Reviewed')
+            :(lang==='pl'?'Do sprawdzenia':'Pending')}</td>
+          <td>
+            <button class="mark" onclick="toggleStatus(${item.id},'${item.status}')">${iconToggle}</button>
+            <button class="mark" onclick="deleteWord(${item.id})">${iconDelete}</button>
+            <button class="mark" onclick="openBoard(${item.id}, '${item.word}')">${iconBoard}</button>
+          </td>
+        </tr>`;
+    });
+    $('#historyTable tbody').html(tbody);
+  });
+}
+
+/* ======== Filtros ======== */
+$('#filterSelect, #orderSelect').on('change', loadHistory);
+$('#searchInput').on('input', loadHistory);
+
+/* ======== Cambiar estado ======== */
+function toggleStatus(id,current){
+  let newStatus=current==='pending'?'reviewed':'pending';
+  $.post('update_word.php',{id:id,status:newStatus},loadHistory);
+}
+
+/* ======== Eliminar ======== */
+function deleteWord(id){
+  let lang=$('#langSelect').val();
+  if(confirm(lang==='pl'?'Na pewno chcesz usunąć?':'Are you sure?')){
+    $.post('delete_word.php',{id:id},loadHistory);
+  }
+}
+
+/* ======== Idiomas ======== */
+$('#langSelect').change(function(){
+  let lang=$(this).val();
+  if(lang==='pl'){
+    $('#title').text('Śledzenie słów Diki');
+    $('#subtitle').text('Dziennik słownictwa polsko-angielskiego');
+    $('#wordInput').attr('placeholder','Wpisz słowo');
+    $('#addBtn').html('<i class="fa-solid fa-save"></i> Dodaj');
+    $('#labelFilter').text('Filtr:');
+    $('#labelOrder').text('Sortuj:');
+    $('#labelSearch').text('Szukaj słowa:');
+    $('#filterSelect option[value="all"]').text('Wszystkie');
+    $('#filterSelect option[value="pending"]').text('Do sprawdzenia');
+    $('#filterSelect option[value="reviewed"]').text('Sprawdzone');
+    $('#orderSelect option[value="ASC"]').text('A-Z');
+    $('#orderSelect option[value="DESC"]').text('Z-A');
+    $('#thWord').text('Słowo');
+    $('#thStatus').text('Status');
+    $('#thActions').text('Akcje');
+  } else {
+    $('#title').text('Diki Word Tracker');
+    $('#subtitle').text('Polish-English Vocabulary Journal');
+    $('#wordInput').attr('placeholder','Enter word');
+    $('#addBtn').html('<i class="fa-solid fa-save"></i> Add');
+    $('#labelFilter').text('Filter:');
+    $('#labelOrder').text('Order:');
+    $('#labelSearch').text('Search word:');
+    $('#filterSelect option[value="all"]').text('All');
+    $('#filterSelect option[value="pending"]').text('Pending');
+    $('#filterSelect option[value="reviewed"]').text('Reviewed');
+    $('#orderSelect option[value="ASC"]').text('A-Z');
+    $('#orderSelect option[value="DESC"]').text('Z-A');
+    $('#thWord').text('Word');
+    $('#thStatus').text('Status');
+    $('#thActions').text('Actions');
+  }
+  loadHistory();
+});
+
+/* ======== WORD BOARD (TinyMCE) ======== */
+let currentWordId=null;
+
+function openBoard(wordId, word){
+  currentWordId=wordId;
+  let lang=$('#langSelect').val();
+  $('#boardTitle').text(lang==='pl'?`Tablica słowa: ${word}`:`Word Board: ${word}`);
+  if(editorInstance) editorInstance.setContent('Loading...');
+  $('#boardModal').fadeIn(200).css('display','flex');
+
+  $.getJSON('get_note.php',{word_id:wordId},function(data){
+    if(editorInstance) editorInstance.setContent(data.content || '');
+  });
+}
+
+$('#closeBoardBtn').click(()=>{
+  $('#boardModal').fadeOut(200);
+});
+
+$('#saveNoteBtn').click(()=>{
+  if(!currentWordId || !editorInstance) return;
+  let content=editorInstance.getContent();
+  $.post('save_note.php',{word_id:currentWordId,content:content},function(resp){
+    let res;
+    try{res=JSON.parse(resp);}catch(e){console.error(resp);return;}
+    if(res.success){
+      let lang=$('#langSelect').val();
+      showAlert(lang==='pl'?'Zapisano notatkę!':'Note saved!');
+      $('#boardModal').fadeOut(200);
+    }
+  });
+});
+</script>
+</body>
+</html>

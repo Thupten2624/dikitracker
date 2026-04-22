@@ -1,7 +1,7 @@
 FROM php:8.3-apache
 
 RUN a2enmod rewrite headers \
-    && docker-php-ext-install pdo_mysql \
+    && docker-php-ext-install pdo_mysql mysqli \
     && printf "ServerName dikitracker-web\n" > /etc/apache2/conf-available/servername.conf \
     && a2enconf servername
 

@@ -1,0 +1,1212 @@
+/* === Variables CSS para mejor mantenimiento === */
+:root {
+  --primary-color: #007aff;
+  --primary-hover: #005bb5;
+  --background-light: #f5f5f7;
+  --background-dark: #1d1d1f;
+  --text-light: #1d1d1f;
+  --text-dark: #f5f5f7;
+  --card-light: #fff;
+  --card-dark: #2c2c2e;
+  --border-light: #ccc;
+  --border-dark: #555;
+  --shadow: 0 1px 6px rgba(0,0,0,0.08);
+  --border-radius: 10px;
+}
+
+/* === Reset y estilos base === */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--background-light);
+  color: var(--text-light);
+  transition: background 0.3s ease, color 0.3s ease;
+  line-height: 1.6;
+}
+
+.dark-mode {
+  background: var(--background-dark);
+  color: var(--text-dark);
+}
+
+/* === Estilos para SweetAlert2 - INTEGRACIÓN NUEVA === */
+.swal2-popup.sweet-alert-custom {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+.dark-mode .swal2-popup.sweet-alert-custom {
+  background: var(--card-dark) !important;
+  color: var(--text-dark) !important;
+  border-color: var(--border-dark) !important;
+}
+
+.swal2-popup.sweet-alert-custom .swal2-title {
+  color: inherit !important;
+  font-weight: 600 !important;
+}
+
+.swal2-popup.sweet-alert-custom .swal2-html-container {
+  color: inherit !important;
+}
+
+.dark-mode .swal2-popup.sweet-alert-custom .swal2-confirm {
+  background: var(--primary-color) !important;
+}
+
+.dark-mode .swal2-popup.sweet-alert-custom .swal2-cancel {
+  background: #6c757d !important;
+  color: white !important;
+}
+
+/* Asegurar que SweetAlert2 se vea bien en modo oscuro */
+.dark-mode .swal2-container.swal2-backdrop-show {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
+/* === PANTALLA DE BIENVENIDA SIMPLIFICADA - NUEVO DISEÑO === */
+.welcome-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: var(--background-light);
+  padding: 20px;
+  text-align: center;
+}
+
+.dark-mode .welcome-screen {
+  background: var(--background-dark);
+}
+
+.welcome-box {
+  background: var(--card-light);
+  border-radius: 16px;
+  padding: 40px 30px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.dark-mode .welcome-box {
+  background: var(--card-dark);
+  border-color: var(--border-dark);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.welcome-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-light);
+  line-height: 1.2;
+}
+
+.welcome-subtitle {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 25px;
+  color: var(--text-light);
+  line-height: 1.2;
+}
+
+.dark-mode .welcome-title,
+.dark-mode .welcome-subtitle {
+  color: var(--text-dark);
+}
+
+.welcome-text {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  line-height: 1.5;
+  color: #666;
+}
+
+.dark-mode .welcome-text {
+  color: #aaa;
+}
+
+.welcome-button {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 14px 35px;
+  border-radius: var(--border-radius);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 25px;
+  width: auto;
+  display: inline-block;
+}
+
+.welcome-button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);
+}
+
+/* Ocultar aplicación inicialmente */
+.app-content {
+  display: none;
+}
+
+/* === Mejoras de accesibilidad === */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* === Header mejorado === */
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-light);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #eaeaea;
+  padding: 10px 0;
+  transition: background 0.3s ease;
+}
+
+.dark-mode header {
+  background: var(--card-dark);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+header h1 {
+  font-size: clamp(1.4rem, 4vw, 1.6rem);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+header h2 {
+  font-size: clamp(0.9rem, 3vw, 1rem);
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.dark-mode header h2 {
+  color: #ddd;
+}
+
+/* === Navegación optimizada === */
+nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-button, nav select {
+  padding: 7px 12px;
+  border: none;
+  border-radius: var(--border-radius);
+  background: var(--primary-color);
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-button::before, nav select::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.nav-button:hover::before, nav select:hover::before {
+  left: 100%;
+}
+
+.nav-button:hover, nav select:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.dark-mode .nav-button, .dark-mode nav select {
+  background: #0a84ff;
+  color: #fff;
+}
+
+nav select {
+  appearance: none;
+  background: var(--primary-color) url("data:image/svg+xml;utf8,<svg fill='white' height='12' width='12' xmlns='http://www.w3.org/2000/svg'><polygon points='0,0 12,0 6,8'/></svg>") no-repeat right 10px center;
+  background-size: 10px;
+  padding-right: 25px;
+}
+
+/* === Contenido principal === */
+.container {
+  padding: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* === Formularios mejorados === */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.form-input {
+  padding: 12px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  width: 100%;
+  transition: all 0.3s ease;
+  background: var(--card-light);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.dark-mode .form-input {
+  background: var(--card-dark);
+  color: var(--text-dark);
+  border: 1px solid var(--border-dark);
+}
+
+.btn {
+  align-self: flex-start;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.dark-mode .btn {
+  background: #0a84ff;
+}
+
+/* === Tablas optimizadas === */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background: var(--card-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.dark-mode .data-table {
+  background: var(--card-dark);
+}
+
+.data-table th,
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+  text-align: left; /* Aseguramos alineación izquierda por defecto */
+}
+
+.data-table th {
+  background: #f0f0f0;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+.dark-mode .data-table th {
+  background: #3a3a3c;
+  color: var(--text-dark);
+}
+
+.data-table tr:hover {
+  background: #fafafa;
+}
+
+.dark-mode .data-table tr:hover {
+  background: #343436;
+}
+
+.status-reviewed {
+  background: rgba(46, 204, 113, 0.15) !important;
+}
+
+.status-pending {
+  background: transparent !important;
+}
+
+/* === CORRECCIÓN: Enlaces en modo oscuro deben ser blancos === */
+.dark-mode .data-table a {
+  color: var(--text-dark) !important;
+}
+
+.data-table a {
+  color: var(--text-light);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.data-table a:hover {
+  color: var(--primary-color);
+  text-decoration: underline;
+}
+
+.dark-mode .data-table a:hover {
+  color: #64b5f6 !important;
+}
+
+/* === CORRECCIÓN: Word y Status alineados a la izquierda, Actions a la derecha === */
+/* Asegurar que Word (columna 1) y Status (columna 2) estén alineados a la izquierda */
+#historyTable th:nth-child(1),
+#historyTable td:nth-child(1),
+#historyTable th:nth-child(2),
+#historyTable td:nth-child(2) { 
+    text-align: left !important;
+}
+
+/* Solo la columna Actions (tercera) alineada a la derecha */
+#historyTable th:nth-child(3),
+#historyTable td:nth-child(3) { 
+    width: 35%; 
+    text-align: right !important;
+}
+
+#historyTable td:nth-child(3) { 
+    white-space: nowrap; 
+    text-align: right !important;
+}
+
+#historyTable td:nth-child(3) .action-btn {
+    display: inline-flex !important;
+    margin-left: 5px; 
+    padding: 6px 10px;
+    font-size: 0.9rem; 
+    border-radius: 8px; 
+    border: none;
+    background: var(--primary-color); 
+    color: white; 
+    cursor: pointer;
+    transition: background 0.2s ease;
+    vertical-align: middle;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Asegurar que el header de Actions también esté alineado a la derecha */
+#historyTable thead th:nth-child(3) {
+    text-align: right !important;
+    padding-right: 16px;
+}
+
+/* Contenedor de botones en la columna Actions */
+.action-buttons-container {
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 5px;
+    flex-wrap: nowrap;
+}
+
+/* Botones de acción */
+.action-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: var(--primary-color);
+  color: white;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+  margin: 2px;
+}
+
+.action-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+/* === Controles de historial mejorados === */
+.history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: var(--card-light);
+  border-radius: var(--border-radius);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.dark-mode .history-controls {
+  background: var(--card-dark);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.control-label {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.control-input {
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  flex: 1;
+  min-width: 120px;
+  background: var(--card-light);
+  color: var(--text-light);
+}
+
+.dark-mode .control-input {
+  background: var(--card-dark);
+  border: 1px solid var(--border-dark);
+  color: var(--text-dark);
+}
+
+/* === CORRECCIÓN CRÍTICA: Modales - Asegurar que el alert esté POR ENCIMA del editor === */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  align-items: center;
+  justify-content: center;
+  z-index: 10000; /* Aumentado para estar por encima de todo */
+  backdrop-filter: blur(5px);
+}
+
+.modal.active {
+  display: flex;
+  animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(5px);
+  }
+}
+
+.modal-content {
+  background: var(--card-light);
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  transform: translateY(20px);
+  animation: modalSlideIn 0.3s ease forwards;
+  position: relative;
+  z-index: 10001; /* Aseguramos que el contenido esté por encima */
+}
+
+@keyframes modalSlideIn {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.dark-mode .modal-content {
+  background: var(--card-dark);
+}
+
+/* === CORRECCIÓN ESPECÍFICA: Modal de alerta debe tener el z-index MÁS ALTO === */
+#alertModal {
+  z-index: 10002 !important; /* MÁS ALTO que cualquier otro modal */
+}
+
+#alertModal .modal-content {
+  z-index: 10003 !important; /* Aseguramos que el contenido de alerta esté por encima de todo */
+}
+
+/* === CORRECCIÓN MODAL EDITOR - ANCHO RESPONSIVO CORREGIDO === */
+#boardModal .board-box {
+    background: var(--card-light);
+    border-radius: 12px;
+    width: 90% !important;
+    max-width: 1200px !important;
+    min-width: 300px !important;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    margin: 20px;
+    z-index: 9999; /* Menor que el alert modal */
+}
+
+.dark-mode #boardModal .board-box {
+    background: var(--card-dark);
+}
+
+/* Asegurar que CKEditor ocupe todo el ancho disponible */
+.cke_chrome {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: 1px solid var(--border-light) !important;
+    border-radius: var(--border-radius) !important;
+    overflow: hidden !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+}
+
+/* Toolbar de CKEditor responsive */
+.cke_top {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.cke_contents {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* === Estilos específicos para CKEditor optimizados === */
+#editor {
+  width: 100%;
+  min-height: 300px;
+  height: auto;
+  box-sizing: border-box;
+  display: none;
+}
+
+.cke_chrome {
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--border-radius) !important;
+  overflow: hidden !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+  transition: border-color 0.3s ease !important;
+}
+
+.cke_top {
+  background: #f8f8f8 !important;
+  border-bottom: 1px solid var(--border-light) !important;
+  padding: 6px 8px 0 !important;
+  white-space: normal !important;
+}
+
+.cke_toolgroup {
+  background: #fff !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: 5px !important;
+  margin: 0 4px 4px 0 !important;
+  padding: 2px !important;
+  float: none !important;
+  display: inline-block !important;
+}
+
+.cke_button {
+  background: none !important;
+  border: none !important;
+  border-radius: 3px !important;
+  padding: 4px 6px !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.cke_button:hover {
+  background: #e0e0e0 !important;
+  transform: translateY(-1px) !important;
+}
+
+.cke_contents {
+  border: 1px solid var(--border-light) !important;
+  border-top: none !important;
+  border-radius: 0 0 var(--border-radius) var(--border-radius) !important;
+  min-height: 300px !important;
+  background: white !important;
+}
+
+.cke_editable {
+  line-height: 1.4 !important;
+  font-size: 14px !important;
+  padding: 12px !important;
+}
+
+.cke_editable p {
+  line-height: 1.4 !important;
+  margin: 0 0 12px 0 !important;
+}
+
+/* Botones personalizados de CKEditor - AÑADIDOS BOTONES UPPERCASE Y LOWERCASE */
+.cke_button__textcolor_icon,
+.cke_button__bgcolor_icon,
+.cke_button__uppercase_icon,
+.cke_button__lowercase_icon {
+  background-image: none !important;
+  position: relative !important;
+}
+
+.cke_button__textcolor_icon:after {
+  content: "A" !important;
+  color: #333 !important;
+  font-weight: bold !important;
+  font-size: 14px !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.cke_button__bgcolor_icon:after {
+  content: "■" !important;
+  color: #333 !important;
+  font-size: 16px !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.cke_button__uppercase_icon:after {
+  content: "AA" !important;
+  color: #333 !important;
+  font-weight: bold !important;
+  font-size: 12px !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.cke_button__lowercase_icon:after {
+  content: "aa" !important;
+  color: #333 !important;
+  font-weight: bold !important;
+  font-size: 12px !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* Modo oscuro para CKEditor */
+.dark-mode .cke_chrome {
+  border-color: var(--border-dark) !important;
+  background: var(--card-dark) !important;
+}
+
+.dark-mode .cke_top {
+  background: #3a3a3c !important;
+  border-bottom-color: var(--border-dark) !important;
+}
+
+.dark-mode .cke_toolgroup {
+  background: var(--card-dark) !important;
+  border-color: var(--border-dark) !important;
+}
+
+.dark-mode .cke_button {
+  color: var(--text-dark) !important;
+}
+
+.dark-mode .cke_button:hover {
+  background: #444 !important;
+}
+
+.dark-mode .cke_contents {
+  background: #3a3a3c !important;
+  border-color: var(--border-dark) !important;
+  color: var(--text-dark) !important;
+}
+
+.dark-mode .cke_editable {
+  background: #3a3a3c !important;
+  color: var(--text-dark) !important;
+}
+
+.dark-mode .cke_button__textcolor_icon:after,
+.dark-mode .cke_button__bgcolor_icon:after,
+.dark-mode .cke_button__uppercase_icon:after,
+.dark-mode .cke_button__lowercase_icon:after {
+  color: var(--text-dark) !important;
+}
+
+/* === Paginación mejorada === */
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.pagination button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary-color);
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 44px;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.pagination button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pagination span {
+  margin: 0 8px;
+  font-weight: 500;
+}
+
+/* === Sistema de Relaciones entre Palabras === */
+.relations-indicator {
+    position: relative;
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.relations-badge {
+    background: #007aff;
+    color: white;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.relations-badge:hover {
+    background: #0056b3;
+    transform: scale(1.05);
+}
+
+.relations-modal {
+    max-width: 800px;
+    width: 95%;
+}
+
+.relations-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.relations-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.relation-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #007aff;
+}
+
+.dark-mode .relation-item {
+    background: #2c2c2e;
+}
+
+.relation-type {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.relation-word {
+    font-weight: 600;
+    margin: 0 8px;
+}
+
+.relation-strength {
+    display: flex;
+    gap: 2px;
+    margin-left: 8px;
+}
+
+.strength-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ddd;
+}
+
+.strength-dot.active {
+    background: #ffc107;
+}
+
+.relation-notes {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 4px;
+}
+
+.dark-mode .relation-notes {
+    color: #aaa;
+}
+
+.add-relation-form {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.dark-mode .add-relation-form {
+    background: #2c2c2e;
+}
+
+.relation-form-group {
+    margin-bottom: 15px;
+}
+
+.relation-form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.word-search-results {
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    position: absolute;
+    width: calc(100% - 30px);
+    z-index: 1000;
+}
+
+.dark-mode .word-search-results {
+    background: #2c2c2e;
+    border-color: #555;
+}
+
+.word-search-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.dark-mode .word-search-item {
+    border-bottom-color: #444;
+}
+
+.word-search-item:hover {
+    background: #007aff;
+    color: white;
+}
+
+.strength-selector {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.strength-option {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.delete-relation {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.delete-relation:hover {
+    background: #c82333;
+}
+
+.no-relations {
+    text-align: center;
+    color: #666;
+    padding: 40px;
+    font-style: italic;
+}
+
+.dark-mode .no-relations {
+    color: #aaa;
+}
+
+/* === Responsive mejorado === */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+  
+  .history-controls {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .control-group {
+    min-width: 100%;
+  }
+  
+  .control-input {
+    font-size: 16px;
+  }
+  
+  .data-table {
+    font-size: 0.9rem;
+  }
+  
+  .data-table th,
+  .data-table td {
+    padding: 10px 12px;
+  }
+  
+  .pagination {
+    justify-content: center;
+  }
+  
+  /* Responsive para relaciones */
+  .relations-container {
+      grid-template-columns: 1fr;
+  }
+  
+  .relations-modal {
+      width: 98%;
+      margin: 10px;
+  }
+  
+  /* Responsive para el modal del editor */
+  #boardModal .board-box {
+      width: 95% !important;
+      max-width: none !important;
+      margin: 10px;
+      padding: 15px;
+  }
+  
+  /* Pantalla de bienvenida en móviles */
+  .welcome-screen {
+    padding: 20px 15px;
+  }
+  
+  .welcome-box {
+    padding: 30px 20px;
+  }
+  
+  .welcome-title {
+    font-size: 1.8rem;
+  }
+  
+  .welcome-subtitle {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    padding: 8px 0;
+  }
+  
+  nav {
+    gap: 6px;
+  }
+  
+  .nav-button, nav select {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+  }
+  
+  .btn {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .modal-content {
+    padding: 20px;
+    margin: 10px;
+  }
+  
+  /* Responsive para la columna Actions */
+  #historyTable td:nth-child(3) .action-btn { 
+      margin-left: 3px; 
+      padding: 5px 7px; 
+      font-size: 0.8rem; 
+  }
+  
+  .action-buttons-container {
+      gap: 3px;
+  }
+  
+  /* Responsive para el modal del editor */
+  #boardModal .board-box {
+      width: 98% !important;
+      margin: 5px;
+      padding: 10px;
+      border-radius: 8px;
+  }
+  
+  /* Pantalla de bienvenida en móviles pequeños */
+  .welcome-screen {
+    padding: 15px 10px;
+  }
+  
+  .welcome-box {
+    padding: 25px 15px;
+  }
+  
+  .welcome-title {
+    font-size: 1.5rem;
+  }
+  
+  .welcome-subtitle {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+  }
+  
+  .welcome-button {
+    padding: 12px 25px;
+    font-size: 1rem;
+    width: 100%;
+  }
+}
+
+/* === Mejoras de rendimiento === */
+@media (prefers-reduced-motion: reduce) {
+  .nav-button::before,
+  nav select::before,
+  .btn,
+  .action-btn,
+  .pagination button {
+    transition: none;
+  }
+  
+  .modal.active {
+    animation: none;
+  }
+  
+  .modal-content {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* === Estados de carga === */
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+  position: relative;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* === Utilidades === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
