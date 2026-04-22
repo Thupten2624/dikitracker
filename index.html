@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ngakkhor">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180x180.png">
+<title>Ngakkhor · Práctica</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a1628;--bg2:#0f1e36;--bg3:#162440;
+  --s:#1a2d4a;--s2:#1f3558;--bord:#2a3f5f;--bord2:#1e3050;
+  --lapis:#2563a8;--lapis2:#3577c0;
+  --cyan:#4ab8cc;--cyan2:#38a0b4;--cyandim:rgba(74,184,204,.13);
+  --tx:#e8edf5;--txm:#8fa3c0;--txd:#506480;
+  --red:#e05555;--reddim:rgba(224,85,85,.15);
+  --gold:#c9a84c;--golddim:rgba(201,168,76,.14);
+  --grn:#4acc8a;--grndim:rgba(74,204,138,.13);
+  --violet:#9b72cf;--violetdim:rgba(155,114,207,.15);
+  --orange:#e8924a;--orangedim:rgba(232,146,74,.14);
+  --r:14px;--rs:8px;--rxs:5px;
+  --sh:0 2px 8px rgba(0,0,0,.3);--shl:0 8px 32px rgba(0,0,0,.45);
+  --glow:0 0 24px rgba(74,184,204,.1);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:light){:root{
+  --bg:#f0f4fa;--bg2:#e8eef8;--bg3:#dde5f2;--s:#fff;--s2:#f5f8ff;
+  --bord:#d0daea;--bord2:#e0e8f5;--lapis:#1a4a8a;--lapis2:#2563a8;
+  --cyan:#2a90a8;--cyan2:#1e7a90;--cyandim:rgba(42,144,168,.1);
+  --tx:#0f1e36;--txm:#4a6080;--txd:#8a9cb0;
+  --red:#c43030;--reddim:rgba(196,48,48,.1);
+  --gold:#8a6820;--golddim:rgba(138,104,32,.1);
+  --grn:#1a8a50;--grndim:rgba(26,138,80,.1);
+  --violet:#6a3aaf;--violetdim:rgba(106,58,175,.1);
+  --orange:#c0622a;--orangedim:rgba(192,98,42,.1);
+  --sh:0 2px 8px rgba(15,30,54,.08);--shl:0 8px 32px rgba(15,30,54,.12);
+  --glow:0 0 24px rgba(42,144,168,.07);
+}}
+html{height:100%;-webkit-tap-highlight-color:transparent}
+body{font-family:'Jost',sans-serif;font-weight:300;background:var(--bg);color:var(--tx);min-height:100dvh;overflow-x:hidden;-webkit-overflow-scrolling:touch;line-height:1.6}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg)}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;color:var(--cyan);letter-spacing:.08em;margin-bottom:6px}
+.login-sub{font-size:.72rem;color:var(--txm);letter-spacing:.15em;text-transform:uppercase;margin-bottom:40px}
+.login-card{background:var(--s);border:1px solid var(--bord);border-radius:var(--r);padding:28px 24px;width:100%;max-width:380px;box-shadow:var(--shl)}
+.login-err{background:var(--reddim);color:var(--red);border-radius:var(--rxs);padding:9px 12px;font-size:.75rem;margin-bottom:14px;display:none}
+.login-err.show{display:block}
+
+/* ── APP ── */
+#app{display:none;flex-direction:column;min-height:100dvh;padding-top:var(--st)}
+#app.active{display:flex}
+header{background:rgba(10,22,40,.9);border-bottom:1px solid var(--bord2);padding:0 15px;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+@media(prefers-color-scheme:light){header{background:rgba(240,244,250,.94)}}
+.hi{display:flex;align-items:center;height:52px;gap:9px}
+.hback{width:34px;height:34px;border-radius:50%;border:none;background:var(--s2);color:var(--cyan);font-size:.95rem;cursor:pointer;display:none;align-items:center;justify-content:center;flex-shrink:0}
+.hback.on{display:flex}
+.htitle{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:400;color:var(--tx);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hacts{display:flex;gap:5px;margin-left:auto;flex-shrink:0}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:calc(66px + var(--sb))}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(10,22,40,.95);border-top:1px solid var(--bord2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;padding-bottom:var(--sb);z-index:200}
+@media(prefers-color-scheme:light){.tabs{background:rgba(240,244,250,.97)}}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 0 6px;border:none;background:transparent;color:var(--txd);font-family:'Jost',sans-serif;font-size:.55rem;font-weight:400;cursor:pointer;transition:color .2s;letter-spacing:.05em;text-transform:uppercase}
+.tb.active{color:var(--cyan)}
+.tbi{font-size:1.05rem;line-height:1}
+.view{display:none}.view.active{display:block;animation:fu .15s ease}
+@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS / NODES ── */
+.card{background:var(--s);border:1px solid var(--bord);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}.card+.card{margin-top:8px}
+.node-card{background:var(--s);border:1px solid var(--bord);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:7px}
+.node-card.t-school{border-left:3px solid var(--gold)}.node-card.t-lineage{border-left:3px solid var(--lapis2)}
+.node-card.t-cycle{border-left:3px solid var(--grn)}.node-card.t-practice{border-left:3px solid var(--cyan)}.node-card.t-node{border-left:3px solid var(--bord)}
+.node-row{display:flex;align-items:flex-start;padding:12px;gap:9px;cursor:pointer}
+.node-row:active{background:var(--s2)}
+.ndot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.ndot-school{background:var(--gold)}.ndot-lineage{background:var(--lapis2)}.ndot-cycle{background:var(--grn)}.ndot-practice{background:var(--cyan)}.ndot-node{background:var(--txd)}
+.nbody{flex:1;min-width:0}
+.nname{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--tx);line-height:1.25}
+.ndesc{font-size:.68rem;color:var(--txm);margin-top:2px}
+.nmeta{font-size:.62rem;color:var(--txd);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.ntag{font-size:.58rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:100px;flex-shrink:0;margin-top:2px;white-space:nowrap}
+.ntag-school{background:var(--golddim);color:var(--gold)}.ntag-lineage{background:rgba(37,99,168,.22);color:var(--lapis2)}
+.ntag-cycle{background:var(--grndim);color:var(--grn)}.ntag-practice{background:var(--cyandim);color:var(--cyan)}.ntag-node{background:var(--bord2);color:var(--txm)}
+.nmenu{width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:var(--txd);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.narrow{color:var(--txd);font-size:.85rem;flex-shrink:0;margin-top:4px}
+
+/* practice section */
+.nprac{padding:0 12px 12px;border-top:1px solid var(--bord2)}
+.np-progrow{display:flex;justify-content:space-between;align-items:center;font-size:.68rem;color:var(--txm);margin:8px 0 4px}
+.np-cnt{font-family:'Cormorant Garamond',serif;font-size:.92rem;color:var(--tx)}
+.np-bar{height:3px;background:var(--bord2);border-radius:100px;overflow:hidden;margin-bottom:3px}
+.np-fill{height:100%;background:linear-gradient(90deg,var(--lapis),var(--cyan));border-radius:100px;transition:width .5s ease;min-width:2px}
+.np-pct{font-size:.62rem;color:var(--txd);text-align:right;margin-bottom:7px}
+.np-daily{display:flex;justify-content:space-between;background:var(--cyandim);border-radius:var(--rxs);padding:6px 10px;margin-bottom:7px}
+.np-dl{font-size:.67rem;color:var(--txm)}.np-dv{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--cyan)}
+.np-days{display:flex;gap:4px;margin-bottom:7px;flex-wrap:wrap}
+.dd{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;background:var(--bg3);color:var(--txd)}
+.dd.on{background:var(--lapis);color:#fff}.dd.now{background:var(--cyan);color:#fff}
+.btn-addsess{width:100%;padding:9px;background:var(--lapis);color:#fff;border:none;border-radius:var(--rxs);font-family:'Jost',sans-serif;font-size:.8rem;cursor:pointer}
+.add-child-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border:1.5px dashed var(--bord);border-radius:var(--r);background:transparent;color:var(--txm);font-family:'Jost',sans-serif;font-size:.8rem;cursor:pointer;width:100%;margin-top:4px}
+
+/* breadcrumb */
+.bc{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:12px;font-size:.7rem}
+.bc-a{cursor:pointer;color:var(--cyan)}.bc-sep{color:var(--txd)}.bc-cur{color:var(--txm);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* today */
+.hero{background:linear-gradient(135deg,var(--s),var(--s2));border:1px solid var(--bord);border-radius:var(--r);padding:17px;margin-bottom:13px;box-shadow:var(--sh),var(--glow);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-28px;right:-28px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,var(--cyandim),transparent 70%);pointer-events:none}
+.hero-date{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--tx);text-transform:capitalize;margin-bottom:6px}
+.streak-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.sn{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--gold)}
+.sl{font-size:.68rem;color:var(--txm)}
+.sbar{display:flex;gap:3px}
+.sd{width:25px;height:4px;border-radius:100px;background:var(--bord)}.sd.done{background:var(--gold)}.sd.tod{background:var(--cyan)}
+.hero-stats{display:flex;gap:7px;margin-top:11px}
+.hsc{flex:1;background:var(--bg2);border-radius:var(--rs);padding:8px 10px;border:1px solid var(--bord2)}
+.hscv{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cyan);line-height:1}
+.hscl{font-size:.6rem;color:var(--txm);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.today-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);font-weight:500;margin:13px 0 7px}
+.titem{background:var(--s);border:1px solid var(--bord);border-radius:var(--rs);padding:11px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+.titem.done{opacity:.45}
+.tchk{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--bord);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:transparent;font-size:.72rem;transition:all .2s}
+.tchk.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.tbody2{flex:1;min-width:0}
+.tname{font-size:.86rem;color:var(--tx);font-weight:400}.tmeta{font-size:.67rem;color:var(--txm);margin-top:1px}
+.tadd{padding:5px 10px;border-radius:100px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font-family:'Jost',sans-serif;font-size:.68rem;cursor:pointer;flex-shrink:0}
+
+/* stats */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.sc{background:var(--s);border:1px solid var(--bord);border-radius:var(--r);padding:12px;text-align:center;box-shadow:var(--sh)}
+.scv{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--cyan);line-height:1;margin-bottom:3px}
+.scl{font-size:.59rem;color:var(--txm);text-transform:uppercase;letter-spacing:.07em}
+.chart-card{background:var(--s);border:1px solid var(--bord);border-radius:var(--r);padding:14px;margin-bottom:13px;box-shadow:var(--sh)}
+.chart-lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--txm);margin-bottom:10px}
+.chart-wrap{display:flex;align-items:flex-end;gap:2px;height:54px}
+.cbc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cbar{width:100%;border-radius:2px 2px 0 0;background:var(--lapis);min-height:2px;transition:height .4s}
+.cbar.tod{background:var(--cyan)}.cdl{font-size:.5rem;color:var(--txd)}
+
+/* dharma list items */
+.list-item{background:var(--s);border:1px solid var(--bord);border-radius:var(--rs);padding:11px 13px;margin-bottom:7px;box-shadow:var(--sh);display:flex;align-items:flex-start;gap:10px}
+.li-body{flex:1;min-width:0}
+.li-title{font-size:.88rem;color:var(--tx);font-weight:400;margin-bottom:2px}
+.li-sub{font-size:.68rem;color:var(--txm);line-height:1.5}
+.li-badge{font-size:.6rem;padding:2px 8px;border-radius:100px;flex-shrink:0;white-space:nowrap;align-self:flex-start}
+.lb-wang{background:var(--violetdim);color:var(--violet)}.lb-lung{background:var(--orangedim);color:var(--orange)}
+.lb-tri{background:var(--golddim);color:var(--gold)}.lb-activo{background:var(--grndim);color:var(--grn)}.lb-inactivo{background:var(--bord2);color:var(--txd)}
+.li-acts{display:flex;gap:4px;flex-shrink:0;margin-top:2px}
+.lbtn{padding:4px 8px;border-radius:100px;border:none;font-family:'Jost',sans-serif;font-size:.63rem;cursor:pointer}
+.lbtn-e{background:var(--s2);color:var(--txm)}.lbtn-d{background:var(--reddim);color:var(--red)}
+
+/* sessions */
+.sess-item{background:var(--s);border:1px solid var(--bord);border-radius:var(--rs);padding:9px 11px;display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.s-date{min-width:30px;flex-shrink:0;text-align:center}
+.s-day{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--cyan);line-height:1}
+.s-mon{font-size:.55rem;text-transform:uppercase;color:var(--txm);letter-spacing:.05em}
+.s-body{flex:1;min-width:0}
+.s-name{font-size:.78rem;color:var(--tx);font-weight:400}.s-meta{font-size:.63rem;color:var(--txm);margin-top:1px}
+.s-cnt{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--tx);flex-shrink:0;text-align:right}
+.s-unit{font-size:.55rem;color:var(--txm);font-family:'Jost',sans-serif;text-align:right}
+.s-acts{display:flex;gap:3px;flex-shrink:0}
+.sbe{padding:4px 7px;border-radius:100px;border:none;font-family:'Jost',sans-serif;font-size:.63rem;cursor:pointer}
+.sbe-e{background:var(--s2);color:var(--txm)}.sbe-d{background:var(--reddim);color:var(--red)}
+
+/* forms */
+.fg{margin-bottom:12px}
+label{display:block;font-size:.65rem;color:var(--txm);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=password],select,textarea{
+  width:100%;padding:10px 11px;border:1px solid var(--bord);border-radius:var(--rs);
+  font-family:'Jost',sans-serif;font-size:.98rem;background:var(--bg2);color:var(--tx);
+  outline:none;transition:border-color .2s;-webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+input::placeholder,textarea::placeholder{color:var(--txd)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%238fa3c0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+textarea{resize:vertical;min-height:65px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.days-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.dtog{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bord);background:var(--bg2);color:var(--txm);font-family:'Jost',sans-serif;font-size:.67rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.dtog.sel{background:var(--lapis);color:#fff;border-color:var(--lapis)}
+.tlist,.rlist{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.trow,.rrow{display:flex;align-items:center;gap:6px}
+.trow input,.rrow select{flex:1}
+.trm{width:29px;height:29px;border-radius:50%;border:none;background:var(--reddim);color:var(--red);font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.addt{margin-top:4px;padding:6px 10px;border-radius:var(--rs);border:1.5px dashed var(--bord);background:transparent;color:var(--txm);font-family:'Jost',sans-serif;font-size:.73rem;cursor:pointer;width:100%;text-align:center}
+
+/* section headers */
+.sechdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:8px}
+.sectitle{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:300;color:var(--tx);line-height:1.15}
+.sec-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--txm);font-weight:500;margin:14px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.sec-lbl-line{flex:1;height:1px;background:var(--bord2);margin-left:10px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 16px;border-radius:var(--rs);border:none;font-family:'Jost',sans-serif;font-size:.82rem;cursor:pointer;min-height:43px}
+.btn-p{background:var(--lapis);color:#fff}.btn-p:active{background:var(--lapis2)}
+.btn-g{background:transparent;color:var(--txm);border:1px solid var(--bord)}.btn-g:active{background:var(--s2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-full{width:100%}.btn-sm{padding:6px 12px;min-height:32px;font-size:.73rem}
+.exp-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;background:var(--s);border:1px solid var(--bord);border-radius:var(--rs);font-family:'Jost',sans-serif;font-size:.8rem;color:var(--tx);cursor:pointer;margin-bottom:6px}
+
+/* sheets */
+.shov{display:none;position:fixed;inset:0;background:rgba(5,10,20,.65);z-index:500;align-items:flex-end;justify-content:center}
+.shov.open{display:flex}
+.sheet{background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid var(--bord);padding:0 16px;padding-bottom:calc(18px + var(--sb));max-width:600px;width:100%;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:su .21s cubic-bezier(.34,1.2,.64,1)}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.shdl{width:36px;height:4px;background:var(--bord);border-radius:100px;margin:10px auto 14px}
+.shtitle{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:400;color:var(--tx);margin-bottom:14px}
+.shacts{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.mi{display:flex;align-items:center;gap:10px;padding:11px 0;border:none;background:transparent;font-family:'Jost',sans-serif;font-size:.86rem;color:var(--tx);cursor:pointer;width:100%;border-bottom:1px solid var(--bord2)}
+.mi:last-child{border-bottom:none}
+.mi.danger{color:var(--red)}
+.mi-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+
+/* spinner */
+.spin{width:32px;height:32px;border:3px solid var(--bord);border-top-color:var(--cyan);border-radius:50%;animation:sp .7s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* empty */
+.empty{text-align:center;padding:40px 0 20px;color:var(--txm)}
+.empty-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--tx);margin-bottom:6px}
+.empty-sub{font-size:.78rem}
+
+/* frow2 filters */
+.frow2{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.fsel{padding:5px 20px 5px 9px;border:1px solid var(--bord);border-radius:100px;font-family:'Jost',sans-serif;font-size:.7rem;background:var(--s);color:var(--tx);outline:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%238fa3c0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;-webkit-appearance:none}
+
+/* toast */
+.toast{position:fixed;bottom:calc(63px + var(--sb) + 10px);left:50%;transform:translateX(-50%) translateY(14px);background:var(--lapis);color:#fff;padding:7px 16px;border-radius:100px;font-size:.74rem;z-index:9999;opacity:0;transition:all .22s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* loading overlay */
+.loading-ov{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.loading-ov .spin{margin:0}
+.loading-ov p{font-size:.75rem;color:var(--txm)}
+
+/* profile menu */
+.prof-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bord);background:var(--s2);color:var(--cyan);font-family:'Cormorant Garamond',serif;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     LOADING
+══════════════════════════════════ -->
+<div class="loading-ov" id="loading-ov">
+  <div class="spin"></div>
+  <p>Cargando…</p>
+</div>
+
+<!-- ══════════════════════════════════
+     LOGIN
+══════════════════════════════════ -->
+<div id="login-screen" style="display:none">
+  <div class="login-logo">ང་གར་</div>
+  <div class="login-sub">Ngakkhor · Práctica</div>
+  <div class="login-card">
+    <div class="login-err" id="login-err"></div>
+    <div class="fg"><label>Email</label><input type="email" id="l-email" placeholder="tu@email.com" autocomplete="email"/></div>
+    <div class="fg"><label>Contraseña</label><input type="password" id="l-pass" placeholder="········" autocomplete="current-password"/></div>
+    <button class="btn btn-p btn-full" id="l-btn" onclick="doLogin()">Entrar</button>
+    <p style="text-align:center;margin-top:14px;font-size:.68rem;color:var(--txm)">
+      <span class="bc-a" onclick="showReset()">¿Olvidaste la contraseña?</span>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     APP
+══════════════════════════════════ -->
+<div id="app">
+<header><div class="hi">
+  <button class="hback" id="hback" onclick="navBack()">&#8592;</button>
+  <div class="htitle" id="htitle">Ngakkhor</div>
+  <div class="hacts" id="hacts"></div>
+</div></header>
+
+<main id="ms">
+  <div id="vw-today"  class="view active"></div>
+  <div id="vw-tree"   class="view"></div>
+  <div id="vw-dharma" class="view"></div>
+  <div id="vw-stats"  class="view"></div>
+</main>
+
+<nav class="tabs">
+  <button class="tb active" data-tab="today"  onclick="showTab('today')"> <span class="tbi">☀</span>Hoy</button>
+  <button class="tb"        data-tab="tree"   onclick="showTab('tree')">  <span class="tbi">☯</span>Árbol</button>
+  <button class="tb"        data-tab="dharma" onclick="showTab('dharma')"><span class="tbi">✿</span>Dharma</button>
+  <button class="tb"        data-tab="stats"  onclick="showTab('stats')"> <span class="tbi">▲</span>Registros</button>
+</nav>
+</div>
+
+<!-- ══════════════════════════════════
+     SHEETS
+══════════════════════════════════ -->
+
+<!-- NODE FORM -->
+<div id="sh-node" class="shov" onclick="shOvClose(event,'sh-node')"><div class="sheet">
+  <div class="shdl"></div>
+  <h2 class="shtitle" id="sh-node-title">Nuevo nodo</h2>
+  <input type="hidden" id="n-id"/><input type="hidden" id="n-parent"/>
+  <div class="fg"><label>Nombre</label><input type="text" id="n-name"/></div>
+  <div class="fg"><label>Tipo</label>
+    <select id="n-type" onchange="togglePracFields()">
+      <option value="node">Nodo genérico</option><option value="school">Escuela</option>
+      <option value="lineage">Linaje</option><option value="cycle">Ciclo</option>
+      <option value="practice">Práctica registrable</option>
+    </select>
+  </div>
+  <div class="fg"><label>Descripción</label><textarea id="n-desc" rows="2"></textarea></div>
+  <div id="prac-fields" style="display:none">
+    <div class="frow">
+      <div class="fg"><label>Unidad</label>
+        <select id="n-unit"><option value="mantras">Mantras</option><option value="repeticiones">Repeticiones</option>
+        <option value="vueltas">Vueltas mala</option><option value="postraciones">Postraciones</option>
+        <option value="ciclos">Ciclos</option><option value="sesiones">Sesiones</option></select>
+      </div>
+      <div class="fg"><label>Meta diaria</label><input type="number" id="n-daily" inputmode="numeric" placeholder="108"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Meta total</label><input type="number" id="n-goal" inputmode="numeric" placeholder="100000"/></div>
+      <div class="fg"><label>Acumulado</label><input type="number" id="n-current" inputmode="numeric" placeholder="0"/></div>
+    </div>
+    <div class="fg"><label>Tipo de práctica</label>
+      <select id="n-practica-tipo"><option value="">— Sin especificar —</option>
+        <option value="ngondro">Ngöndro</option><option value="sadhana">Sadhana</option>
+        <option value="guru_yoga">Guru Yoga</option><option value="dzogchen">Dzogchen</option>
+        <option value="mahamudra">Mahamudra</option><option value="tummo">Tummo</option>
+        <option value="tsa_lung">Tsa Lung</option><option value="ritual">Ritual</option><option value="puja">Puja</option>
+      </select>
+    </div>
+    <div class="fg"><label>Clase de tantra</label>
+      <select id="n-tantra"><option value="">— Sin especificar —</option>
+        <option value="kriya">Kriya</option><option value="charya">Charya</option>
+        <option value="yoga">Yoga</option><option value="anuttara">Anuttara</option>
+        <option value="mahayoga">Mahayoga</option><option value="anuyoga">Anuyoga</option><option value="atiyoga">Atiyoga</option>
+      </select>
+    </div>
+    <div class="fg"><label>Mantra raíz</label><textarea id="n-mantra" rows="2"></textarea></div>
+    <div class="fg"><label>Días de práctica</label>
+      <div class="days-row" id="days-row">
+        <button class="dtog" data-d="1">L</button><button class="dtog" data-d="2">M</button>
+        <button class="dtog" data-d="3">X</button><button class="dtog" data-d="4">J</button>
+        <button class="dtog" data-d="5">V</button><button class="dtog" data-d="6">S</button>
+        <button class="dtog" data-d="0">D</button>
+      </div>
+    </div>
+    <div class="fg"><label>Horas de práctica</label>
+      <div class="tlist" id="tlist"></div>
+      <button class="addt" onclick="addTR()">+ Añadir hora</button>
+    </div>
+  </div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveNode()">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-node')">Cancelar</button>
+  </div>
+</div></div>
+
+<!-- NODE MENU -->
+<div id="sh-nmenu" class="shov" onclick="shOvClose(event,'sh-nmenu')"><div class="sheet">
+  <div class="shdl"></div>
+  <h2 class="shtitle" id="sh-nmenu-title"></h2>
+  <button class="mi" onclick="mnuAddChild()"><span class="mi-icon" style="background:var(--cyandim);color:var(--cyan)">+</span>Añadir subnodo</button>
+  <button class="mi" onclick="mnuEdit()"><span class="mi-icon" style="background:var(--s2);color:var(--txm)">✎</span>Editar</button>
+  <button class="mi" id="mnu-sess-btn" onclick="mnuAddSess()" style="display:none"><span class="mi-icon" style="background:var(--grndim);color:var(--grn)">+</span>Añadir sesión</button>
+  <button class="mi danger" onclick="mnuDelete()"><span class="mi-icon" style="background:var(--reddim);color:var(--red)">✕</span>Eliminar</button>
+</div></div>
+
+<!-- ADD SESSION -->
+<div id="sh-sess" class="shov" onclick="shOvClose(event,'sh-sess')"><div class="sheet">
+  <div class="shdl"></div>
+  <h2 class="shtitle" id="sh-sess-title">Añadir sesión</h2>
+  <div class="fg"><label>Cantidad</label><input type="number" id="q-qty" inputmode="numeric" placeholder="108"/></div>
+  <div class="frow">
+    <div class="fg"><label>Duración (min)</label><input type="number" id="q-dur" inputmode="numeric" placeholder="30"/></div>
+    <div class="fg"><label>Modo</label>
+      <select id="q-modo"><option value="">— —</option>
+        <option value="recitacion">Recitación</option><option value="meditacion">Meditación</option>
+        <option value="sadhana_completa">Sadhana completa</option><option value="estudio">Estudio</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg"><label>Calidad subjetiva</label>
+    <select id="q-calidad"><option value="">— —</option>
+      <option value="estable">Estable</option><option value="clara">Clara</option>
+      <option value="profunda">Profunda</option><option value="agitada">Agitada</option><option value="somnolienta">Somnolienta</option>
+    </select>
+  </div>
+  <div class="fg"><label>Notas</label><input type="text" id="q-notes" placeholder="Dedicatoria, lugar…"/></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="confirmAddSess()">Guardar sesión</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-sess')">Cancelar</button>
+  </div>
+</div></div>
+
+<!-- CONFIRM -->
+<div id="sh-conf" class="shov" onclick="shOvClose(event,'sh-conf')"><div class="sheet">
+  <div class="shdl"></div>
+  <h2 class="shtitle">Confirmar</h2>
+  <p id="conf-txt" style="font-size:.82rem;color:var(--txm);line-height:1.65;margin-bottom:4px"></p>
+  <div class="shacts">
+    <button class="btn btn-danger btn-full" id="conf-btn">Eliminar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-conf')">Cancelar</button>
+  </div>
+</div></div>
+
+<!-- DHARMA SHEETS (transmisión, voto, maestro, yidam, evento, retiro, afiliación) -->
+<div id="sh-trans" class="shov" onclick="shOvClose(event,'sh-trans')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-trans-title">Nueva transmisión</h2>
+  <input type="hidden" id="tr-id"/>
+  <div class="fg"><label>Tipo</label>
+    <select id="tr-tipo"><option value="wang">Wang</option><option value="lung">Lung</option><option value="tri">Tri</option><option value="pointing_out">Intro. Rigpa</option></select>
+  </div>
+  <div class="fg"><label>Práctica</label><select id="tr-nodo"></select></div>
+  <div class="fg"><label>Maestro</label><select id="tr-maestro"></select></div>
+  <div class="frow">
+    <div class="fg"><label>Fecha</label><input type="date" id="tr-fecha"/></div>
+    <div class="fg"><label>Lugar</label><input type="text" id="tr-lugar"/></div>
+  </div>
+  <div class="fg"><label>Notas</label><textarea id="tr-notas" rows="2"></textarea></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('trans')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-trans')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="sh-voto" class="shov" onclick="shOvClose(event,'sh-voto')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-voto-title">Nuevo voto</h2>
+  <input type="hidden" id="vo-id"/>
+  <div class="fg"><label>Tipo</label>
+    <select id="vo-tipo"><option value="refugio">Refugio</option><option value="bodhisattva">Bodhisattva</option><option value="pratimoksha">Pratimoksha</option><option value="samaya_tantrico">Samaya</option></select>
+  </div>
+  <div class="fg"><label>Maestro</label><select id="vo-maestro"></select></div>
+  <div class="frow">
+    <div class="fg"><label>Fecha</label><input type="date" id="vo-fecha"/></div>
+    <div class="fg"><label>Estado</label>
+      <select id="vo-estado"><option value="activo">Activo</option><option value="pausado">Pausado</option><option value="roto">Roto</option><option value="restaurado">Restaurado</option></select>
+    </div>
+  </div>
+  <div class="fg"><label>Notas</label><textarea id="vo-notas" rows="2"></textarea></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('voto')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-voto')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="sh-maestro" class="shov" onclick="shOvClose(event,'sh-maestro')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-maestro-title">Nuevo maestro</h2>
+  <input type="hidden" id="ma-id"/>
+  <div class="fg"><label>Nombre</label><input type="text" id="ma-nombre"/></div>
+  <div class="fg"><label>Linaje</label><input type="text" id="ma-linaje" placeholder="Karma Kagyu, Nyingma…"/></div>
+  <div class="fg"><label>Biografía</label><textarea id="ma-bio" rows="2"></textarea></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('maestro')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-maestro')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="sh-yidam" class="shov" onclick="shOvClose(event,'sh-yidam')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-yidam-title">Nuevo yidam</h2>
+  <input type="hidden" id="yi-id"/>
+  <div class="fg"><label>Nombre</label><input type="text" id="yi-nombre"/></div>
+  <div class="fg"><label>Categoría</label>
+    <select id="yi-cat"><option value="">— —</option><option value="heruka">Heruka</option><option value="dakini">Dakini</option><option value="protector">Protector</option><option value="pacifico">Pacífico</option><option value="iracundo">Iracundo</option></select>
+  </div>
+  <div class="fg"><label>Escuela</label><input type="text" id="yi-escuela"/></div>
+  <div class="fg"><label>Descripción</label><textarea id="yi-desc" rows="2"></textarea></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('yidam')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-yidam')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="sh-evento" class="shov" onclick="shOvClose(event,'sh-evento')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-evento-title">Nuevo evento</h2>
+  <input type="hidden" id="ev-id"/>
+  <div class="fg"><label>Título</label><input type="text" id="ev-titulo"/></div>
+  <div class="fg"><label>Tipo</label>
+    <select id="ev-tipo"><option value="teaching">Enseñanza</option><option value="empowerment">Wang</option><option value="transmission">Lung</option><option value="retreat">Retiro</option><option value="tsok">Tsok</option><option value="drubchen">Drubchen</option><option value="puja">Puja</option></select>
+  </div>
+  <div class="fg"><label>Maestro</label><select id="ev-maestro"></select></div>
+  <div class="frow">
+    <div class="fg"><label>Inicio</label><input type="date" id="ev-inicio"/></div>
+    <div class="fg"><label>Fin</label><input type="date" id="ev-fin"/></div>
+  </div>
+  <div class="fg"><label>Lugar</label><input type="text" id="ev-lugar"/></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('evento')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-evento')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="sh-retiro" class="shov" onclick="shOvClose(event,'sh-retiro')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-retiro-title">Nuevo retiro</h2>
+  <input type="hidden" id="re-id"/>
+  <div class="fg"><label>Nombre</label><input type="text" id="re-nombre"/></div>
+  <div class="fg"><label>Práctica</label><select id="re-nodo"></select></div>
+  <div class="fg"><label>Tipo</label>
+    <select id="re-tipo"><option value="cerrado">Cerrado</option><option value="abierto">Abierto</option><option value="solitario">Solitario</option><option value="grupal">Grupal</option><option value="drubchen">Drubchen</option></select>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Inicio</label><input type="date" id="re-inicio"/></div>
+    <div class="fg"><label>Fin</label><input type="date" id="re-fin"/></div>
+  </div>
+  <div class="fg"><label>Total acumulado</label><input type="number" id="re-total" inputmode="numeric" placeholder="0"/></div>
+  <div class="fg"><label>Notas</label><textarea id="re-notas" rows="2"></textarea></div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('retiro')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-retiro')">Cancelar</button>
+  </div>
+</div></div>
+
+<div id="sh-afil" class="shov" onclick="shOvClose(event,'sh-afil')"><div class="sheet">
+  <div class="shdl"></div><h2 class="shtitle" id="sh-afil-title">Nueva afiliación</h2>
+  <input type="hidden" id="af-id"/>
+  <div class="fg"><label>Centro / sangha</label><input type="text" id="af-centro"/></div>
+  <div class="fg"><label>Linaje</label><input type="text" id="af-linaje"/></div>
+  <div class="fg"><label>Rol</label>
+    <select id="af-rol"><option value="member">Miembro</option><option value="student">Estudiante</option><option value="volunteer">Voluntario</option><option value="instructor">Instructor</option></select>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Desde</label><input type="date" id="af-desde"/></div>
+    <div class="fg"><label>Hasta</label><input type="date" id="af-hasta"/></div>
+  </div>
+  <div class="fg"><label>Estado</label>
+    <select id="af-estado"><option value="activa">Activa</option><option value="pausada">Pausada</option><option value="finalizada">Finalizada</option></select>
+  </div>
+  <div class="shacts">
+    <button class="btn btn-p btn-full" onclick="saveDharma('afil')">Guardar</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-afil')">Cancelar</button>
+  </div>
+</div></div>
+
+<!-- PROFILE -->
+<div id="sh-profile" class="shov" onclick="shOvClose(event,'sh-profile')"><div class="sheet">
+  <div class="shdl"></div>
+  <h2 class="shtitle" id="sh-profile-name">Perfil</h2>
+  <p id="sh-profile-email" style="font-size:.75rem;color:var(--txm);margin-bottom:20px"></p>
+  <div class="shacts">
+    <button class="btn btn-danger btn-full" onclick="doLogout()">Cerrar sesión</button>
+    <button class="btn btn-g btn-full" onclick="closeSheet('sh-profile')">Cancelar</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+// ── CONFIG ────────────────────────────────────────────────
+const API = './api'; // relativo a /dikitracker/
+
+// ── ESTADO GLOBAL ─────────────────────────────────────────
+let TOKEN   = localStorage.getItem('ngk_token') || null;
+let CUSER   = JSON.parse(localStorage.getItem('ngk_user') || 'null');
+let NODES   = [];   // caché local de nodos del árbol
+let SESSIONS= [];   // caché local de sesiones
+let DHARMA  = { transmissions:[], votos:[], maestros:[], yidams:[], eventos:[], retiros:[], afiliaciones:[] };
+
+// ── UTILS ─────────────────────────────────────────────────
+const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DLBLS  = ['D','L','M','X','J','V','S'];
+const DORDER = [1,2,3,4,5,6,0];
+const DOLBLS = ['L','M','X','J','V','S','D'];
+function today(){ return new Date().toISOString().split('T')[0] }
+function todayDow(){ return new Date().getDay() }
+function showToast(msg){ const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200) }
+function openSheet(id){ document.getElementById(id).classList.add('open');document.body.style.overflow='hidden' }
+function closeSheet(id){ document.getElementById(id).classList.remove('open');document.body.style.overflow='' }
+function shOvClose(e,id){ if(e.target.id===id) closeSheet(id) }
+function childrenOf(pid){ return NODES.filter(n=>n.parent_id==pid).sort((a,b)=>(a.orden||0)-(b.orden||0)) }
+function allPracs(){ return NODES.filter(n=>n.es_practica=='1'||n.es_practica===true||n.tipo==='practice') }
+
+// ── API CALLS ─────────────────────────────────────────────
+async function api(path, method='GET', body=null){
+  const opts = {
+    method,
+    headers: { 'Content-Type':'application/json', ...(TOKEN?{'Authorization':'Bearer '+TOKEN}:{}) }
+  };
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(API+path, opts);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Error '+res.status);
+  return data;
+}
+
+// ── AUTH ──────────────────────────────────────────────────
+async function doLogin(){
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const err   = document.getElementById('login-err');
+  const btn   = document.getElementById('l-btn');
+  if(!email||!pass){ showLoginErr('Email y contraseña obligatorios'); return; }
+  btn.textContent='Entrando…'; btn.disabled=true; err.classList.remove('show');
+  try {
+    const data = await api('/auth/login.php','POST',{email,password:pass});
+    TOKEN = data.token;
+    CUSER = data.user;
+    localStorage.setItem('ngk_token', TOKEN);
+    localStorage.setItem('ngk_user', JSON.stringify(CUSER));
+    await bootApp();
+  } catch(e) {
+    showLoginErr(e.message);
+    btn.textContent='Entrar'; btn.disabled=false;
+  }
+}
+function showLoginErr(msg){ const e=document.getElementById('login-err');e.textContent=msg;e.classList.add('show') }
+document.addEventListener('keydown', e=>{ if(e.key==='Enter'&&document.getElementById('login-screen').style.display!=='none') doLogin() });
+
+async function doLogout(){
+  try{ await api('/auth/logout.php','POST') }catch(e){}
+  TOKEN=null; CUSER=null;
+  localStorage.removeItem('ngk_token');
+  localStorage.removeItem('ngk_user');
+  closeSheet('sh-profile');
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login-screen').style.display='flex';
+}
+
+function showReset(){ alert('Contacta con el administrador para restablecer tu contraseña.') }
+
+// ── BOOT ──────────────────────────────────────────────────
+async function bootApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('loading-ov').style.display='flex';
+  try {
+    await loadAll();
+    document.getElementById('loading-ov').style.display='none';
+    document.getElementById('app').classList.add('active');
+    showTab('today');
+    setupProfileBtn();
+  } catch(e) {
+    document.getElementById('loading-ov').style.display='none';
+    if(e.message.includes('401')||e.message.includes('expirada')){
+      TOKEN=null; localStorage.removeItem('ngk_token');
+      document.getElementById('login-screen').style.display='flex';
+    } else {
+      alert('Error al cargar: '+e.message);
+    }
+  }
+}
+
+async function loadAll(){
+  const [nodesData, sessData, transData, votosData, maestrosData, yidamsData, eventosData, retirosData, afilData] = await Promise.all([
+    api('/nodes/index.php').then(d=>{NODES=d.nodos||[];return d}).catch(()=>({nodos:[]})),
+    api('/sessions/index.php').then(d=>{SESSIONS=d.sesiones||[];return d}).catch(()=>({sesiones:[]})),
+    api('/transmissions/index.php').then(d=>d).catch(()=>({datos:[]})),
+    api('/votos/index.php').then(d=>d).catch(()=>({datos:[]})),
+    api('/maestros/index.php').then(d=>d).catch(()=>({datos:[]})),
+    api('/yidams/index.php').then(d=>d).catch(()=>({datos:[]})),
+    api('/eventos/index.php').then(d=>d).catch(()=>({datos:[]})),
+    api('/retiros/index.php').then(d=>d).catch(()=>({datos:[]})),
+    api('/afiliaciones/index.php').then(d=>d).catch(()=>({datos:[]})),
+  ]);
+  DHARMA.transmissions = transData.datos   || [];
+  DHARMA.votos         = votosData.datos   || [];
+  DHARMA.maestros      = maestrosData.datos|| [];
+  DHARMA.yidams        = yidamsData.datos  || [];
+  DHARMA.eventos       = eventosData.datos || [];
+  DHARMA.retiros       = retirosData.datos || [];
+  DHARMA.afiliaciones  = afilData.datos    || [];
+}
+
+// Cargar nodos hijos cuando se entra en un nodo
+async function loadChildren(parentId){
+  try {
+    const d = await api('/nodes/index.php?parent_id='+(parentId||''));
+    const kids = d.nodos || [];
+    // Reemplazar en caché
+    NODES = NODES.filter(n=>n.parent_id != parentId);
+    NODES = [...NODES, ...kids];
+    return kids;
+  } catch(e){ return [] }
+}
+
+function setupProfileBtn(){
+  const acts = document.getElementById('hacts');
+  if(!acts.querySelector('.prof-btn')){
+    const pb = document.createElement('button');
+    pb.className='prof-btn'; pb.textContent=(CUSER?.alias||'?')[0].toUpperCase();
+    pb.onclick=openProfile; acts.prepend(pb);
+  }
+}
+function openProfile(){
+  document.getElementById('sh-profile-name').textContent=CUSER?.alias||'';
+  document.getElementById('sh-profile-email').textContent=CUSER?.email||'';
+  openSheet('sh-profile');
+}
+
+// ── INIT ──────────────────────────────────────────────────
+(async()=>{
+  if(TOKEN){
+    await bootApp();
+  } else {
+    document.getElementById('loading-ov').style.display='none';
+    document.getElementById('login-screen').style.display='flex';
+  }
+})();
+
+// ── NAV ───────────────────────────────────────────────────
+let curTab='today';
+let treeStack=[];
+
+function showTab(tab){
+  curTab=tab; treeStack=[];
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('vw-'+tab).classList.add('active');
+  document.querySelector(`.tb[data-tab="${tab}"]`)?.classList.add('active');
+  updateHeader();
+  ({today:renderToday,tree:renderTree,dharma:renderDharma,stats:renderStats})[tab]?.();
+  document.getElementById('ms').scrollTop=0;
+}
+function navBack(){
+  if(treeStack.length){ treeStack.pop(); renderTree(); return; }
+}
+function updateHeader(){
+  const back=document.getElementById('hback');
+  const title=document.getElementById('htitle');
+  if(curTab==='tree'){
+    if(treeStack.length){
+      back.classList.add('on');
+      const cur=NODES.find(n=>n.id==treeStack[treeStack.length-1]);
+      title.textContent=cur?cur.nombre:'';
+      document.getElementById('hacts').innerHTML=`<button class="btn btn-p btn-sm" onclick="openNewNode('${treeStack[treeStack.length-1]}')">+ Añadir</button>`;
+    } else {
+      back.classList.remove('on');
+      title.textContent='Árbol del Dharma';
+      document.getElementById('hacts').innerHTML=`<button class="btn btn-p btn-sm" onclick="openNewNode(null)">+ Raíz</button>`;
+    }
+    setupProfileBtn();
+  } else {
+    back.classList.remove('on');
+    title.textContent={today:'Ngakkhor',dharma:'Dharma',stats:'Registros'}[curTab]||'Ngakkhor';
+    document.getElementById('hacts').innerHTML='';
+    setupProfileBtn();
+  }
+}
+
+// ── TREE ──────────────────────────────────────────────────
+async function renderTree(){
+  updateHeader();
+  const pid = treeStack.length ? treeStack[treeStack.length-1] : null;
+  const el  = document.getElementById('vw-tree');
+  el.innerHTML='<div class="spin"></div>';
+
+  // Cargar hijos frescos desde API
+  const children = await loadChildren(pid);
+
+  let bc='';
+  if(treeStack.length){
+    bc='<div class="bc"><span class="bc-a" onclick="treeStack=[];renderTree()">Raíz</span>';
+    treeStack.forEach((id,i)=>{
+      const n=NODES.find(x=>x.id==id);
+      if(i<treeStack.length-1) bc+=`<span class="bc-sep"> › </span><span class="bc-a" onclick="treeStack=treeStack.slice(0,${i+1});renderTree()">${n?n.nombre:id}</span>`;
+      else bc+=`<span class="bc-sep"> › </span><span class="bc-cur">${n?n.nombre:id}</span>`;
+    });
+    bc+='</div>';
+  }
+
+  let html=bc+'<div>';
+  if(!children.length){
+    html+=`<div class="empty"><div class="empty-title">${pid?'Sin subnodos':'Árbol vacío'}</div><div class="empty-sub">Pulsa + para añadir</div></div>`;
+  } else {
+    html+=children.map(n=>nodeCardHTML(n)).join('');
+  }
+  html+=`</div><button class="add-child-btn" onclick="openNewNode(${pid?`'${pid}'`:'null'})">+ Añadir ${pid?'subnodo / práctica':'nodo raíz'}</button>`;
+  el.innerHTML=html;
+}
+
+function nodeCardHTML(n){
+  const isPrac = n.es_practica=='1'||n.es_practica===true||n.tipo==='practice';
+  const hasCh  = (n.child_count||0)>0;
+  const typeLbl= {school:'Escuela',lineage:'Linaje',cycle:'Ciclo',practice:'Práctica',node:'Nodo'}[n.tipo]||'Nodo';
+  const dotCls = {school:'ndot-school',lineage:'ndot-lineage',cycle:'ndot-cycle',practice:'ndot-practice',node:'ndot-node'}[n.tipo]||'ndot-node';
+  const tagCls = {school:'ntag-school',lineage:'ntag-lineage',cycle:'ntag-cycle',practice:'ntag-practice',node:'ntag-node'}[n.tipo]||'ntag-node';
+  const dow    = todayDow();
+  const acum   = parseInt(n.acumulado)||0;
+  const goal   = parseInt(n.meta_total)||100000;
+  const pct    = Math.min(100,(acum/goal)*100);
+  const dias   = typeof n.dias==='string'?JSON.parse(n.dias||'[]'):(n.dias||[]);
+  const dayDots= DORDER.map((d,i)=>{const on=dias.includes(d);const isNow=d===dow;return`<div class="dd ${on?(isNow?'now':'on'):''}">${DOLBLS[i]}</div>`;}).join('');
+
+  const transBadges = DHARMA.transmissions.filter(t=>t.nodo_id==n.id)
+    .map(t=>`<span style="font-size:.6rem;padding:2px 8px;border-radius:100px;background:var(--violetdim);color:var(--violet)">${{wang:'Wang',lung:'Lung',tri:'Tri',pointing_out:'Rigpa'}[t.tipo]||t.tipo}</span>`).join('');
+
+  let pracHTML='';
+  if(isPrac){
+    pracHTML=`<div class="nprac">
+      <div class="np-progrow"><span>${n.unidad||'mantras'}</span><span class="np-cnt" id="nc-${n.id}">${acum.toLocaleString('es-ES')}</span></div>
+      <div class="np-bar"><div class="np-fill" id="nf-${n.id}" style="width:${pct}%"></div></div>
+      <div class="np-pct">Meta: ${goal.toLocaleString('es-ES')} · <span id="np-${n.id}">${pct.toFixed(1)}</span>%</div>
+      ${n.meta_diaria?`<div class="np-daily"><span class="np-dl">Meta diaria</span><span class="np-dv">${parseInt(n.meta_diaria).toLocaleString('es-ES')} ${n.unidad||'mantras'}</span></div>`:''}
+      <div class="np-days">${dayDots}</div>
+      ${transBadges?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px">${transBadges}</div>`:''}
+      <button class="btn-addsess" onclick="openAddSess('${n.id}')">+ Añadir sesión</button>
+    </div>`;
+  }
+
+  return `<div class="node-card t-${n.tipo||'node'}">
+    <div class="node-row" onclick="handleNodeTap('${n.id}')">
+      <div class="ndot ${dotCls}"></div>
+      <div class="nbody">
+        <div class="nname">${n.nombre}</div>
+        ${n.descripcion?`<div class="ndesc">${n.descripcion}</div>`:''}
+        <div class="nmeta">
+          ${hasCh?`<span>${n.child_count} subnodo${n.child_count!=1?'s':''}</span>`:''}
+          ${isPrac&&n.practica_tipo?`<span>${n.practica_tipo}</span>`:''}
+        </div>
+      </div>
+      <span class="ntag ${tagCls}">${typeLbl}</span>
+      ${(hasCh||!isPrac)?'<div class="narrow">›</div>':''}
+      <button class="nmenu" onclick="event.stopPropagation();openNodeMenu('${n.id}')">···</button>
+    </div>
+    ${pracHTML}
+  </div>`;
+}
+
+function handleNodeTap(id){
+  const n=NODES.find(x=>x.id==id);
+  if(!n) return;
+  const isPrac=n.es_practica=='1'||n.es_practica===true||n.tipo==='practice';
+  if((n.child_count||0)>0||!isPrac){ treeStack.push(n.id); renderTree(); document.getElementById('ms').scrollTop=0; }
+}
+
+// ── NODE CRUD ─────────────────────────────────────────────
+let editNodeId=null;
+function togglePracFields(){ document.getElementById('prac-fields').style.display=document.getElementById('n-type').value==='practice'?'block':'none' }
+function openNewNode(pid){
+  editNodeId=null;
+  document.getElementById('sh-node-title').textContent='Nuevo nodo';
+  document.getElementById('n-id').value='';
+  document.getElementById('n-parent').value=pid||'';
+  document.getElementById('n-name').value='';
+  document.getElementById('n-type').value='node';
+  document.getElementById('n-desc').value='';
+  ['n-unit','n-daily','n-goal','n-current','n-mantra','n-practica-tipo','n-tantra'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=el.tagName==='SELECT'?'':''});
+  document.querySelectorAll('.dtog').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('tlist').innerHTML='';
+  document.getElementById('prac-fields').style.display='none';
+  openSheet('sh-node');
+  setTimeout(()=>document.getElementById('n-name').focus(),350);
+}
+function openEditNode(id){
+  const n=NODES.find(x=>x.id==id); if(!n) return;
+  editNodeId=id;
+  const isPrac=n.es_practica=='1'||n.es_practica===true||n.tipo==='practice';
+  const dias=typeof n.dias==='string'?JSON.parse(n.dias||'[]'):(n.dias||[]);
+  const horas=typeof n.horas==='string'?JSON.parse(n.horas||'[]'):(n.horas||[]);
+  document.getElementById('sh-node-title').textContent='Editar · '+n.nombre;
+  document.getElementById('n-id').value=n.id;
+  document.getElementById('n-name').value=n.nombre||'';
+  document.getElementById('n-type').value=n.tipo||'node';
+  document.getElementById('n-desc').value=n.descripcion||'';
+  if(isPrac){
+    document.getElementById('n-unit').value=n.unidad||'mantras';
+    document.getElementById('n-daily').value=n.meta_diaria||'';
+    document.getElementById('n-goal').value=n.meta_total||'';
+    document.getElementById('n-current').value=n.acumulado||0;
+    document.getElementById('n-mantra').value=n.mantra||'';
+    document.getElementById('n-practica-tipo').value=n.practica_tipo||'';
+    document.getElementById('n-tantra').value=n.clase_tantra||'';
+    document.querySelectorAll('.dtog').forEach(b=>b.classList.toggle('sel',dias.includes(parseInt(b.dataset.d))));
+    document.getElementById('tlist').innerHTML=''; horas.forEach(t=>addTR(t));
+  }
+  togglePracFields();
+  openSheet('sh-node');
+}
+document.querySelectorAll('.dtog').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('sel')));
+function addTR(v){const r=document.createElement('div');r.className='trow';r.innerHTML=`<input type="time" value="${v||'07:00'}"/><button class="trm" onclick="this.parentElement.remove()">✕</button>`;document.getElementById('tlist').appendChild(r)}
+
+async function saveNode(){
+  const nombre=document.getElementById('n-name').value.trim();
+  if(!nombre){showToast('El nombre es obligatorio');return;}
+  const tipo=document.getElementById('n-type').value;
+  const isPrac=tipo==='practice';
+  const dias=Array.from(document.querySelectorAll('.dtog.sel')).map(b=>parseInt(b.dataset.d));
+  const horas=Array.from(document.querySelectorAll('#tlist input')).map(i=>i.value).filter(Boolean);
+  const payload={
+    nombre, tipo,
+    descripcion:document.getElementById('n-desc').value.trim()||null,
+    parent_id:document.getElementById('n-parent').value||null,
+    ...(isPrac?{
+      unidad:document.getElementById('n-unit').value,
+      meta_total:parseInt(document.getElementById('n-goal').value)||100000,
+      meta_diaria:parseInt(document.getElementById('n-daily').value)||108,
+      acumulado:parseInt(document.getElementById('n-current').value)||0,
+      mantra:document.getElementById('n-mantra').value.trim()||null,
+      practica_tipo:document.getElementById('n-practica-tipo').value||null,
+      clase_tantra:document.getElementById('n-tantra').value||null,
+      dias, horas,
+    }:{})
+  };
+  try{
+    if(editNodeId){
+      payload.id=editNodeId;
+      const d=await api('/nodes/update.php','PUT',payload);
+      const idx=NODES.findIndex(x=>x.id==editNodeId);
+      if(idx>=0) NODES[idx]={...NODES[idx],...d.nodo};
+      showToast('Actualizado');
+    } else {
+      const d=await api('/nodes/create.php','POST',payload);
+      if(d.nodo) NODES.push({...d.nodo, child_count:0});
+      showToast('Creado');
+    }
+    closeSheet('sh-node'); renderTree();
+    if(curTab==='today') renderToday();
+  }catch(e){showToast(e.message)}
+}
+
+// ── NODE MENU ─────────────────────────────────────────────
+let menuNodeId=null;
+function openNodeMenu(id){
+  menuNodeId=id;
+  const n=NODES.find(x=>x.id==id);
+  document.getElementById('sh-nmenu-title').textContent=n?n.nombre:'';
+  const isPrac=n?.es_practica=='1'||n?.es_practica===true||n?.tipo==='practice';
+  document.getElementById('mnu-sess-btn').style.display=isPrac?'flex':'none';
+  openSheet('sh-nmenu');
+}
+function mnuAddChild(){closeSheet('sh-nmenu');setTimeout(()=>openNewNode(menuNodeId),160)}
+function mnuEdit(){closeSheet('sh-nmenu');setTimeout(()=>openEditNode(menuNodeId),160)}
+function mnuAddSess(){closeSheet('sh-nmenu');setTimeout(()=>openAddSess(menuNodeId),160)}
+function mnuDelete(){
+  closeSheet('sh-nmenu');
+  setTimeout(()=>{
+    const n=NODES.find(x=>x.id==menuNodeId);
+    document.getElementById('conf-txt').textContent=`¿Eliminar "${n?.nombre}"? Se eliminarán todos sus subnodos y sesiones.`;
+    document.getElementById('conf-btn').onclick=()=>deleteNode(menuNodeId);
+    openSheet('sh-conf');
+  },160);
+}
+async function deleteNode(id){
+  try{
+    await api('/nodes/delete.php?id='+id,'DELETE');
+    NODES=NODES.filter(n=>n.id!=id&&n.parent_id!=id);
+    if(treeStack.includes(id)) treeStack=treeStack.slice(0,treeStack.indexOf(String(id)));
+    closeSheet('sh-conf'); renderTree(); renderToday(); showToast('Eliminado');
+  }catch(e){showToast(e.message)}
+}
+
+// ── SESSIONS ──────────────────────────────────────────────
+let quickNodeId=null;
+function openAddSess(id){
+  quickNodeId=id;
+  const n=NODES.find(x=>x.id==id);
+  document.getElementById('sh-sess-title').textContent=n?n.nombre:'Sesión';
+  document.getElementById('q-qty').value='';
+  document.getElementById('q-dur').value='';
+  document.getElementById('q-modo').value='';
+  document.getElementById('q-calidad').value='';
+  document.getElementById('q-notes').value='';
+  openSheet('sh-sess');
+  setTimeout(()=>document.getElementById('q-qty').focus(),330);
+}
+async function confirmAddSess(){
+  const qty=parseInt(document.getElementById('q-qty').value);
+  if(!qty||qty<1){showToast('Introduce una cantidad válida');return;}
+  try{
+    const d=await api('/sessions/create.php','POST',{
+      nodo_id:quickNodeId, cantidad:qty,
+      duracion_min:parseInt(document.getElementById('q-dur').value)||null,
+      modo:document.getElementById('q-modo').value||null,
+      calidad:document.getElementById('q-calidad').value||null,
+      notas:document.getElementById('q-notes').value.trim()||null,
+      fecha:today()
+    });
+    // Actualizar acumulado en caché
+    const idx=NODES.findIndex(x=>x.id==quickNodeId);
+    if(idx>=0) NODES[idx].acumulado=d.acumulado_nuevo;
+    if(d.sesion) SESSIONS.unshift(d.sesion);
+    // Animar contador
+    const ce=document.getElementById('nc-'+quickNodeId);
+    const fe=document.getElementById('nf-'+quickNodeId);
+    const pe=document.getElementById('np-'+quickNodeId);
+    if(ce){
+      const nt=d.acumulado_nuevo;
+      const np=Math.min(100,(nt/(NODES[idx]?.meta_total||100000))*100);
+      ce.textContent=nt.toLocaleString('es-ES');
+      if(fe) fe.style.width=np+'%';
+      if(pe) pe.textContent=np.toFixed(1);
+    }
+    const n=NODES[idx];
+    closeSheet('sh-sess');
+    showToast(`+${qty.toLocaleString('es-ES')} ${n?.unidad||'mantras'}`);
+    if(curTab==='today') renderToday();
+  }catch(e){showToast(e.message)}
+}
+
+// ── TODAY ─────────────────────────────────────────────────
+function calcStreak(){
+  const days=[...new Set(SESSIONS.map(s=>s.fecha))].sort().reverse();
+  let streak=0;let d=new Date();
+  for(let i=0;i<365;i++){
+    const ds=d.toISOString().split('T')[0];
+    if(days.includes(ds)){streak++;d.setDate(d.getDate()-1);}
+    else if(i===0){d.setDate(d.getDate()-1);}else break;
+  }
+  const last7=[];
+  for(let i=6;i>=0;i--){const dd=new Date();dd.setDate(dd.getDate()-i);last7.push(days.includes(dd.toISOString().split('T')[0]));}
+  return{current:streak,last7};
+}
+
+function renderToday(){
+  const dow=todayDow();
+  const tSess=SESSIONS.filter(s=>s.fecha===today());
+  const tQty=tSess.reduce((a,s)=>a+(parseInt(s.cantidad)||0),0);
+  const tPracs=allPracs().filter(p=>{const dias=typeof p.dias==='string'?JSON.parse(p.dias||'[]'):(p.dias||[]);return dias.includes(dow);});
+  const doneIds=new Set(tSess.map(s=>String(s.nodo_id)));
+  const streak=calcStreak();
+  const dateStr=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  const sdots=streak.last7.map((d,i)=>`<div class="sd ${d?(i===6?'tod':'done'):''}"></div>`).join('');
+
+  let tiHTML='';
+  if(tPracs.length){
+    const done=tPracs.filter(p=>doneIds.has(String(p.id))).length;
+    tiHTML=`<div class="today-lbl">Prácticas de hoy · ${done}/${tPracs.length}</div>`+
+    tPracs.map(p=>{
+      const isDone=doneIds.has(String(p.id));
+      const horas=typeof p.horas==='string'?JSON.parse(p.horas||'[]'):(p.horas||[]);
+      return`<div class="titem ${isDone?'done':''}" id="ti-${p.id}">
+        <button class="tchk ${isDone?'on':''}" onclick="this.classList.toggle('on');document.getElementById('ti-${p.id}').classList.toggle('done')">✓</button>
+        <div class="tbody2"><div class="tname">${p.nombre}</div><div class="tmeta">${p.meta_diaria||108} ${p.unidad||'mantras'} · ${horas.join(', ')||'sin hora'}</div></div>
+        <button class="tadd" onclick="openAddSess('${p.id}')">+ Añadir</button>
+      </div>`;
+    }).join('');
+  } else {
+    tiHTML=`<div style="padding:14px 0;font-size:.78rem;color:var(--txm);text-align:center">No hay prácticas programadas para hoy.</div>`;
+  }
+
+  const upEvents=DHARMA.eventos.filter(e=>e.inicio>=today()).sort((a,b)=>a.inicio>b.inicio?1:-1).slice(0,3);
+  const evHTML=upEvents.length?`<div class="today-lbl">Próximos eventos</div>`+upEvents.map(e=>{
+    const etiq={teaching:'Enseñanza',empowerment:'Wang',transmission:'Lung',retreat:'Retiro',tsok:'Tsok',drubchen:'Drubchen',puja:'Puja'}[e.tipo]||e.tipo;
+    return`<div class="titem"><div class="tbody2"><div class="tname">${e.titulo}</div><div class="tmeta">${etiq}${e.inicio?' · '+e.inicio:''}${e.lugar?' · '+e.lugar:''}</div></div></div>`;
+  }).join(''):'';
+
+  document.getElementById('vw-today').innerHTML=`
+    <div class="hero">
+      <div class="hero-date">${dateStr}</div>
+      <div class="streak-row"><span class="sn">${streak.current}</span><span class="sl">día${streak.current!==1?'s':''} consecutivo${streak.current!==1?'s':''}</span></div>
+      <div class="sbar">${sdots}</div>
+      <div class="hero-stats">
+        <div class="hsc"><div class="hscv">${tQty.toLocaleString('es-ES')}</div><div class="hscl">Hoy</div></div>
+        <div class="hsc"><div class="hscv">${tPracs.length}</div><div class="hscl">Programadas</div></div>
+        <div class="hsc"><div class="hscv">${tSess.length}</div><div class="hscl">Sesiones</div></div>
+      </div>
+    </div>
+    ${tiHTML}${evHTML}`;
+}
+
+// ── DHARMA ────────────────────────────────────────────────
+function renderDharma(){
+  const maestroOpts=`<option value="">— Sin maestro —</option>`+DHARMA.maestros.map(m=>`<option value="${m.id}">${m.nombre}</option>`).join('');
+  const nodoOpts=`<option value="">— Sin práctica —</option>`+allPracs().map(n=>`<option value="${n.id}">${n.nombre}</option>`).join('');
+
+  const mkList=(items,renderFn)=>items.length?items.map(renderFn).join(''):`<div class="empty"><div class="empty-sub">Sin registros</div></div>`;
+
+  const transHTML=mkList(DHARMA.transmissions,t=>{
+    const n=NODES.find(x=>x.id==t.nodo_id);const m=DHARMA.maestros.find(x=>x.id==t.maestro_id);
+    return`<div class="list-item"><div class="li-body"><div class="li-title">${n?n.nombre:'General'}</div><div class="li-sub">${{wang:'Wang',lung:'Lung',tri:'Tri',pointing_out:'Rigpa'}[t.tipo]||t.tipo}${m?' · '+m.nombre:''}${t.fecha?' · '+t.fecha:''}</div></div><span class="li-badge lb-${t.tipo==='wang'?'wang':t.tipo==='lung'?'lung':'tri'}">${t.tipo}</span><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('trans','${t.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('trans','${t.id}')">Borrar</button></div></div>`;
+  });
+
+  const votosHTML=mkList(DHARMA.votos,v=>{
+    const m=DHARMA.maestros.find(x=>x.id==v.maestro_id);
+    return`<div class="list-item"><div class="li-body"><div class="li-title">${{refugio:'Refugio',bodhisattva:'Bodhisattva',pratimoksha:'Pratimoksha',samaya_tantrico:'Samaya'}[v.tipo]||v.tipo}</div><div class="li-sub">${m?m.nombre:''}${v.fecha?' · '+v.fecha:''}</div></div><span class="li-badge lb-${v.estado==='activo'?'activo':'inactivo'}">${v.estado}</span><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('voto','${v.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('voto','${v.id}')">Borrar</button></div></div>`;
+  });
+
+  const maestrosHTML=mkList(DHARMA.maestros,m=>`<div class="list-item"><div class="li-body"><div class="li-title">${m.nombre}</div><div class="li-sub">${m.linaje||m.biografia?.slice(0,60)||''}</div></div><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('maestro','${m.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('maestro','${m.id}')">Borrar</button></div></div>`);
+
+  const yidamsHTML=mkList(DHARMA.yidams,y=>`<div class="list-item"><div class="li-body"><div class="li-title">${y.nombre}</div><div class="li-sub">${y.categoria||''}${y.escuela?' · '+y.escuela:''}</div></div><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('yidam','${y.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('yidam','${y.id}')">Borrar</button></div></div>`);
+
+  const eventosHTML=mkList(DHARMA.eventos,e=>{
+    const m=DHARMA.maestros.find(x=>x.id==e.maestro_id);
+    return`<div class="list-item"><div class="li-body"><div class="li-title">${e.titulo}</div><div class="li-sub">${{teaching:'Enseñanza',empowerment:'Wang',transmission:'Lung',retreat:'Retiro',tsok:'Tsok',drubchen:'Drubchen',puja:'Puja'}[e.tipo]||e.tipo}${m?' · '+m.nombre:''}${e.inicio?' · '+e.inicio:''}</div></div><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('evento','${e.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('evento','${e.id}')">Borrar</button></div></div>`;
+  });
+
+  const retirosHTML=mkList(DHARMA.retiros,r=>{
+    const n=NODES.find(x=>x.id==r.nodo_id);
+    return`<div class="list-item"><div class="li-body"><div class="li-title">${r.nombre}</div><div class="li-sub">${r.tipo||''}${n?' · '+n.nombre:''}${r.inicio?' · '+r.inicio:''}</div></div><div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);flex-shrink:0">${(parseInt(r.total)||0).toLocaleString('es-ES')}</div><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('retiro','${r.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('retiro','${r.id}')">Borrar</button></div></div>`;
+  });
+
+  const afilHTML=mkList(DHARMA.afiliaciones,a=>`<div class="list-item"><div class="li-body"><div class="li-title">${a.centro||a.linaje||'Afiliación'}</div><div class="li-sub">${a.rol||''}${a.desde?' · desde '+a.desde:''}</div></div><span class="li-badge lb-${a.estado==='activa'?'activo':'inactivo'}">${a.estado}</span><div class="li-acts"><button class="lbtn lbtn-e" onclick="openEditDharma('afil','${a.id}')">Editar</button><button class="lbtn lbtn-d" onclick="confDelDharma('afil','${a.id}')">Borrar</button></div></div>`);
+
+  document.getElementById('vw-dharma').innerHTML=`
+    <div class="sechdr"><div><h1 class="sectitle">Dharma</h1></div></div>
+    <div class="sec-lbl">Transmisiones <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('trans')">+ Añadir</button></div>${transHTML}
+    <div class="sec-lbl" style="margin-top:18px">Votos <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('voto')">+ Añadir</button></div>${votosHTML}
+    <div class="sec-lbl" style="margin-top:18px">Maestros <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('maestro')">+ Añadir</button></div>${maestrosHTML}
+    <div class="sec-lbl" style="margin-top:18px">Yidams <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('yidam')">+ Añadir</button></div>${yidamsHTML}
+    <div class="sec-lbl" style="margin-top:18px">Eventos <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('evento')">+ Añadir</button></div>${eventosHTML}
+    <div class="sec-lbl" style="margin-top:18px">Retiros <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('retiro')">+ Añadir</button></div>${retirosHTML}
+    <div class="sec-lbl" style="margin-top:18px">Afiliaciones <span class="sec-lbl-line"></span><button class="btn btn-p btn-sm" onclick="openNewDharma('afil')">+ Añadir</button></div>${afilHTML}`;
+}
+
+// Mapeo tipo → sheet + API endpoint
+const DHARMA_MAP={
+  trans:  {sh:'sh-trans',  api:'/transmissions/index.php', store:'transmissions'},
+  voto:   {sh:'sh-voto',   api:'/votos/index.php',         store:'votos'},
+  maestro:{sh:'sh-maestro',api:'/maestros/index.php',      store:'maestros'},
+  yidam:  {sh:'sh-yidam',  api:'/yidams/index.php',        store:'yidams'},
+  evento: {sh:'sh-evento', api:'/eventos/index.php',       store:'eventos'},
+  retiro: {sh:'sh-retiro', api:'/retiros/index.php',       store:'retiros'},
+  afil:   {sh:'sh-afil',   api:'/afiliaciones/index.php',  store:'afiliaciones'},
+};
+
+function fillDharmaSelects(){
+  const mOpts=`<option value="">— Sin maestro —</option>`+DHARMA.maestros.map(m=>`<option value="${m.id}">${m.nombre}</option>`).join('');
+  const nOpts=`<option value="">— Sin práctica —</option>`+allPracs().map(n=>`<option value="${n.id}">${n.nombre}</option>`).join('');
+  ['tr-maestro','vo-maestro','ev-maestro'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=mOpts;});
+  ['tr-nodo','re-nodo'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=nOpts;});
+}
+
+function openNewDharma(tipo){fillDharmaSelects();openSheet(DHARMA_MAP[tipo].sh);}
+function openEditDharma(tipo,id){
+  const store=DHARMA_MAP[tipo].store;
+  const item=DHARMA[store].find(x=>String(x.id)===String(id));
+  if(!item)return;
+  fillDharmaSelects();
+  // Rellenar campos según tipo
+  const fm={
+    trans:  ()=>{document.getElementById('tr-id').value=id;document.getElementById('tr-tipo').value=item.tipo||'wang';document.getElementById('tr-nodo').value=item.nodo_id||'';document.getElementById('tr-maestro').value=item.maestro_id||'';document.getElementById('tr-fecha').value=item.fecha||'';document.getElementById('tr-lugar').value=item.lugar||'';document.getElementById('tr-notas').value=item.notas||'';},
+    voto:   ()=>{document.getElementById('vo-id').value=id;document.getElementById('vo-tipo').value=item.tipo||'refugio';document.getElementById('vo-maestro').value=item.maestro_id||'';document.getElementById('vo-fecha').value=item.fecha||'';document.getElementById('vo-estado').value=item.estado||'activo';document.getElementById('vo-notas').value=item.notas||'';},
+    maestro:()=>{document.getElementById('ma-id').value=id;document.getElementById('ma-nombre').value=item.nombre||'';document.getElementById('ma-linaje').value=item.linaje||'';document.getElementById('ma-bio').value=item.biografia||'';},
+    yidam:  ()=>{document.getElementById('yi-id').value=id;document.getElementById('yi-nombre').value=item.nombre||'';document.getElementById('yi-cat').value=item.categoria||'';document.getElementById('yi-escuela').value=item.escuela||'';document.getElementById('yi-desc').value=item.descripcion||'';},
+    evento: ()=>{document.getElementById('ev-id').value=id;document.getElementById('ev-titulo').value=item.titulo||'';document.getElementById('ev-tipo').value=item.tipo||'teaching';document.getElementById('ev-maestro').value=item.maestro_id||'';document.getElementById('ev-inicio').value=item.inicio||'';document.getElementById('ev-fin').value=item.fin||'';document.getElementById('ev-lugar').value=item.lugar||'';},
+    retiro: ()=>{document.getElementById('re-id').value=id;document.getElementById('re-nombre').value=item.nombre||'';document.getElementById('re-nodo').value=item.nodo_id||'';document.getElementById('re-tipo').value=item.tipo||'cerrado';document.getElementById('re-inicio').value=item.inicio||'';document.getElementById('re-fin').value=item.fin||'';document.getElementById('re-total').value=item.total||0;document.getElementById('re-notas').value=item.notas||'';},
+    afil:   ()=>{document.getElementById('af-id').value=id;document.getElementById('af-centro').value=item.centro||'';document.getElementById('af-linaje').value=item.linaje||'';document.getElementById('af-rol').value=item.rol||'member';document.getElementById('af-desde').value=item.desde||'';document.getElementById('af-hasta').value=item.hasta||'';document.getElementById('af-estado').value=item.estado||'activa';},
+  };
+  fm[tipo]?.();
+  openSheet(DHARMA_MAP[tipo].sh);
+}
+
+async function saveDharma(tipo){
+  const m=DHARMA_MAP[tipo];
+  const idVal={
+    trans:document.getElementById('tr-id').value,voto:document.getElementById('vo-id').value,
+    maestro:document.getElementById('ma-id').value,yidam:document.getElementById('yi-id').value,
+    evento:document.getElementById('ev-id').value,retiro:document.getElementById('re-id').value,
+    afil:document.getElementById('af-id').value,
+  }[tipo];
+
+  const payloads={
+    trans:  ()=>({tipo:document.getElementById('tr-tipo').value,nodo_id:document.getElementById('tr-nodo').value||null,maestro_id:document.getElementById('tr-maestro').value||null,fecha:document.getElementById('tr-fecha').value||null,lugar:document.getElementById('tr-lugar').value||null,notas:document.getElementById('tr-notas').value||null}),
+    voto:   ()=>({tipo:document.getElementById('vo-tipo').value,maestro_id:document.getElementById('vo-maestro').value||null,fecha:document.getElementById('vo-fecha').value||null,estado:document.getElementById('vo-estado').value,notas:document.getElementById('vo-notas').value||null}),
+    maestro:()=>({nombre:document.getElementById('ma-nombre').value.trim(),linaje:document.getElementById('ma-linaje').value||null,biografia:document.getElementById('ma-bio').value||null}),
+    yidam:  ()=>({nombre:document.getElementById('yi-nombre').value.trim(),categoria:document.getElementById('yi-cat').value||null,escuela:document.getElementById('yi-escuela').value||null,descripcion:document.getElementById('yi-desc').value||null}),
+    evento: ()=>({titulo:document.getElementById('ev-titulo').value.trim(),tipo:document.getElementById('ev-tipo').value,maestro_id:document.getElementById('ev-maestro').value||null,inicio:document.getElementById('ev-inicio').value||null,fin:document.getElementById('ev-fin').value||null,lugar:document.getElementById('ev-lugar').value||null}),
+    retiro: ()=>({nombre:document.getElementById('re-nombre').value.trim(),nodo_id:document.getElementById('re-nodo').value||null,tipo:document.getElementById('re-tipo').value,inicio:document.getElementById('re-inicio').value||null,fin:document.getElementById('re-fin').value||null,total:parseInt(document.getElementById('re-total').value)||0,notas:document.getElementById('re-notas').value||null}),
+    afil:   ()=>({centro:document.getElementById('af-centro').value||null,linaje:document.getElementById('af-linaje').value||null,rol:document.getElementById('af-rol').value,desde:document.getElementById('af-desde').value||null,hasta:document.getElementById('af-hasta').value||null,estado:document.getElementById('af-estado').value}),
+  };
+
+  try{
+    const payload=payloads[tipo]();
+    if(idVal){
+      payload.id=idVal;
+      await api(m.api,'PUT',payload);
+      const idx=DHARMA[m.store].findIndex(x=>String(x.id)===String(idVal));
+      if(idx>=0) DHARMA[m.store][idx]={...DHARMA[m.store][idx],...payload};
+      showToast('Actualizado');
+    } else {
+      const d=await api(m.api,'POST',payload);
+      if(d.dato) DHARMA[m.store].unshift(d.dato);
+      showToast('Guardado');
+    }
+    closeSheet(m.sh); renderDharma();
+    if(curTab==='today') renderToday();
+  }catch(e){showToast(e.message)}
+}
+
+function confDelDharma(tipo,id){
+  document.getElementById('conf-txt').textContent='¿Eliminar este registro?';
+  document.getElementById('conf-btn').onclick=async()=>{
+    const m=DHARMA_MAP[tipo];
+    try{
+      await api(m.api+'?id='+id,'DELETE');
+      DHARMA[m.store]=DHARMA[m.store].filter(x=>String(x.id)!==String(id));
+      closeSheet('sh-conf'); renderDharma(); showToast('Eliminado');
+    }catch(e){showToast(e.message)}
+  };
+  openSheet('sh-conf');
+}
+
+// ── STATS ─────────────────────────────────────────────────
+function renderStats(){
+  const sess=SESSIONS;
+  const pracs=allPracs();
+  const totalQty=pracs.reduce((a,p)=>a+(parseInt(p.acumulado)||0),0);
+  const totalMin=sess.reduce((a,s)=>a+(parseInt(s.duracion_min)||0),0);
+  const streak=calcStreak();
+
+  // chart 30 días
+  const chartData=[];
+  for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toISOString().split('T')[0];const tot=sess.filter(s=>s.fecha===ds).reduce((a,s)=>a+(parseInt(s.cantidad)||0),0);chartData.push({tot,isToday:i===0,lbl:DLBLS[d.getDay()]});}
+  const maxV=Math.max(...chartData.map(c=>c.tot),1);
+  const chartHTML=chartData.map(c=>`<div class="cbc"><div class="cbar ${c.isToday?'tod':''}" style="height:${Math.max(2,(c.tot/maxV)*50)}px"></div><div class="cdl" ${c.isToday?'style="color:var(--cyan)"':''}>${c.lbl}</div></div>`).join('');
+
+  const sessHTML=sess.length?sess.slice(0,100).map(s=>{
+    const n=pracs.find(x=>x.id==s.nodo_id);
+    const d=new Date(s.fecha+'T12:00:00');
+    return`<div class="sess-item">
+      <div class="s-date"><div class="s-day">${d.getDate()}</div><div class="s-mon">${MONTHS[d.getMonth()]}</div></div>
+      <div class="s-body"><div class="s-name">${n?n.nombre:'Eliminada'}</div>
+      <div class="s-meta">${s.modo||''}${s.calidad?' · '+s.calidad:''}${s.duracion_min?' · '+s.duracion_min+'min':''}</div></div>
+      <div><div class="s-cnt">${parseInt(s.cantidad||0).toLocaleString('es-ES')}</div><div class="s-unit">${n?.unidad||''}</div></div>
+      <div class="s-acts"><button class="sbe sbe-d" onclick="confDelSess('${s.id}')">✕</button></div>
+    </div>`;
+  }).join(''):`<div class="empty"><div class="empty-sub">Sin sesiones registradas</div></div>`;
+
+  document.getElementById('vw-stats').innerHTML=`
+    <div class="sechdr"><div><h1 class="sectitle">Registros</h1></div></div>
+    <div class="stats-grid">
+      <div class="sc"><div class="scv">${totalQty.toLocaleString('es-ES')}</div><div class="scl">Total acumulado</div></div>
+      <div class="sc"><div class="scv">${sess.length}</div><div class="scl">Sesiones</div></div>
+      <div class="sc"><div class="scv">${Math.round(totalMin/60)||0}</div><div class="scl">Horas práctica</div></div>
+      <div class="sc"><div class="scv" style="color:var(--gold)">${streak.current}</div><div class="scl">Racha actual</div></div>
+    </div>
+    <div class="chart-card"><div class="chart-lbl">Últimos 30 días</div><div class="chart-wrap">${chartHTML}</div></div>
+    <div style="margin-bottom:8px">
+      <button class="exp-btn" onclick="exportCSV()"><span>Sesiones CSV</span><span style="color:var(--cyan)">↓</span></button>
+      <button class="exp-btn" onclick="exportJSON()"><span>Copia de seguridad JSON</span><span style="color:var(--cyan)">↓</span></button>
+    </div>
+    <div class="sec-lbl" style="margin-top:18px">Historial <span class="sec-lbl-line"></span></div>
+    ${sessHTML}`;
+}
+
+function confDelSess(id){
+  document.getElementById('conf-txt').textContent='¿Eliminar esta sesión?';
+  document.getElementById('conf-btn').onclick=async()=>{
+    try{
+      await api('/sessions/update.php?id='+id,'DELETE');
+      const s=SESSIONS.find(x=>String(x.id)===String(id));
+      SESSIONS=SESSIONS.filter(x=>String(x.id)!==String(id));
+      if(s?.nodo_id){const idx=NODES.findIndex(x=>x.id==s.nodo_id);if(idx>=0)NODES[idx].acumulado=Math.max(0,(parseInt(NODES[idx].acumulado)||0)-(parseInt(s.cantidad)||0));}
+      closeSheet('sh-conf');renderStats();showToast('Sesión eliminada');
+    }catch(e){showToast(e.message)}
+  };
+  openSheet('sh-conf');
+}
+
+// ── EXPORT ────────────────────────────────────────────────
+function exportCSV(){
+  let csv='Fecha,Práctica,Cantidad,Unidad,Duración(min),Modo,Calidad,Notas\n';
+  SESSIONS.forEach(s=>{
+    const n=NODES.find(x=>x.id==s.nodo_id);
+    csv+=`${s.fecha},"${n?.nombre||''}",${s.cantidad||0},"${n?.unidad||''}",${s.duracion_min||''},"${s.modo||''}","${s.calidad||''}","${(s.notas||'').replace(/"/g,'""')}"\n`;
+  });
+  dl('dikitracker-sesiones.csv',csv,'text/csv');
+}
+function exportJSON(){
+  const data={nodes:NODES,sessions:SESSIONS,...DHARMA,exportedAt:new Date().toISOString()};
+  dl('dikitracker-backup.json',JSON.stringify(data,null,2),'application/json');
+}
+function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();}
+
+// ── SW ────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

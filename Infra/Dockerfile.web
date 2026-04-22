@@ -1,0 +1,16 @@
+FROM php:8.3-apache
+
+RUN a2enmod rewrite headers \
+    && docker-php-ext-install pdo_mysql \
+    && printf "ServerName dikitracker-web\n" > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername
+
+COPY Infra/apache/allow-override.conf /etc/apache2/conf-available/allow-override.conf
+RUN a2enconf allow-override
+
+WORKDIR /var/www/html
+COPY . /var/www/html/
+
+# La infraestructura no debe terminar dentro del document root publicado.
+RUN rm -rf /var/www/html/Infra /var/www/html/.git /var/www/html/.idea
+

@@ -1,0 +1,7 @@
+.git
+.idea
+.env.production
+.env.local
+mysql
+dumps
+

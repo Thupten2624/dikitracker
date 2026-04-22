@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+*.iml
+.env.production
+.env.local
+/mysql/
+/dumps/
+

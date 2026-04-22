@@ -1,0 +1,8 @@
+# Añadir este bloque dentro de `paanomads.com { ... }`
+# antes del `handle` final que envia trafico a WordPress.
+
+redir /dikitracker /dikitracker/ 308
+
+handle_path /dikitracker/* {
+    reverse_proxy dikitracker-web:80
+}
