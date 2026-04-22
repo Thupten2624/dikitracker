@@ -18,7 +18,6 @@ services:
       - /tmp:size=32m,mode=1777
       - /run:size=8m,mode=755
       - /var/run/apache2:size=8m,mode=755
-      - /var/lock/apache2:size=1m,mode=1777
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -30,7 +29,6 @@ services:
     container_name: dikitracker-db
     restart: unless-stopped
     command:
-      - --default-authentication-plugin=caching_sha2_password
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
       - --skip-name-resolve
@@ -57,4 +55,3 @@ networks:
     driver: bridge
   shared-edge:
     external: true
-
